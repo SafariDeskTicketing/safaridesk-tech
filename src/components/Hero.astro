@@ -1,0 +1,322 @@
+---
+import { site } from '../content/site';
+import ArrowButton from './ArrowButton.astro';
+import FlowLines from './FlowLines.astro';
+import HeroProps from './HeroProps.astro';
+
+const h = site.hero;
+---
+
+<section id="top" class="hero" aria-labelledby="hero-title" data-hero>
+  <div class="hero__grid" aria-hidden="true"></div>
+  <div class="hero__glow" aria-hidden="true"></div>
+  <FlowLines />
+
+  <div class="hero__content container-x">
+    <p class="pill hero__tagline" data-hero-tagline data-intro-fade>
+      <span class="hero__tagline-text">
+        <span class="hero__tagline-place">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span data-split-chars>{h.tagline.place}</span>
+        </span>
+        <span class="hero__tagline-sep" aria-hidden="true">·</span>
+        <span data-split-chars>{h.tagline.line}</span>
+      </span>
+    </p>
+
+    <!-- Decorative cycling headline. The real heading is the H1 below. -->
+    <div class="display" aria-hidden="true" data-cycle data-cycle-seconds={h.cycleSeconds} data-intro-fade>
+      {
+        h.phrases.map((phrase, i) => (
+          <span class="display__phrase" data-phrase={i} style={`color: ${phrase.color}`}>
+            {phrase.text}
+          </span>
+        ))
+      }
+    </div>
+
+    <h1 id="hero-title" class="hero__title" data-hero-h1 data-intro-fade>
+      {h.h1.before}<em class="hero__em">{h.h1.emphasis}</em>{h.h1.after}
+    </h1>
+
+    <p class="hero__sub" data-hero-sub data-intro-fade>{h.subhead}</p>
+
+    <div class="hero__ctas" data-hero-ctas data-intro-fade>
+      <ArrowButton href={h.primaryCta.href} label={h.primaryCta.label} data-hero-cta />
+      <ArrowButton href={h.secondaryCta.href} label={h.secondaryCta.label} variant="ghost" data-hero-cta />
+    </div>
+
+    <p class="hero__trust" data-hero-trust data-intro-fade>
+      {
+        h.trust.map((item, i) => (
+          <span class="hero__trust-item">
+            {i > 0 && (
+              <span class="hero__trust-sep" aria-hidden="true">
+                ·
+              </span>
+            )}
+            {item}
+          </span>
+        ))
+      }
+    </p>
+
+    <HeroProps />
+  </div>
+
+  <a href={h.secondaryCta.href} class="scroll-cue" aria-label="Scroll to services" data-scroll-cue data-intro-fade>
+    <span class="scroll-cue__label" aria-hidden="true">{h.scrollCue}</span>
+    <span class="scroll-cue__track" aria-hidden="true"><span class="scroll-cue__dot"></span></span>
+  </a>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100svh;
+    padding-top: calc(var(--header-h) + 24px);
+    padding-bottom: 96px;
+    overflow: clip;
+  }
+
+  /* Faint 48px grid with a radial fade */
+  .hero__grid {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: center top;
+    -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 46%, #000 25%, transparent 78%);
+    mask-image: radial-gradient(ellipse 70% 62% at 50% 46%, #000 25%, transparent 78%);
+  }
+  .hero__glow {
+    position: absolute;
+    left: 50%;
+    top: 46%;
+    z-index: -2;
+    width: min(1100px, 120vw);
+    aspect-ratio: 2 / 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, rgba(232, 247, 238, 0.95), rgba(232, 247, 238, 0));
+    pointer-events: none;
+  }
+  .hero :global(.flow-lines) {
+    z-index: -1;
+  }
+
+  .hero__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  /* Location pill: letter-spaced small caps */
+  .hero__tagline {
+    padding: 8px 16px 8px 12px;
+    margin-bottom: 28px;
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    line-height: 1.35;
+  }
+  .hero__tagline-place {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hero__tagline-sep {
+    margin-inline: 0.35em;
+  }
+
+  /* Cycling display headline */
+  .display {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    margin-bottom: 28px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.6rem, 8vw, 7.5rem);
+    line-height: 0.92;
+    letter-spacing: -0.025em;
+    word-spacing: 0.08em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    user-select: none;
+  }
+  .display__phrase {
+    grid-area: 1 / 1;
+    display: block;
+    max-width: 100%;
+    padding-inline: 0.04em;
+    transform-origin: 50% 55%;
+    will-change: transform, opacity;
+  }
+  /* No JS / reduced motion: show the final phrase only. */
+  .display__phrase:not(:last-child) {
+    visibility: hidden;
+  }
+  /* With the intro running, phrase 1 shows first and JS takes over. */
+  :global(html:is([data-intro='full'], [data-intro='quick'], [data-intro='done'])) .display__phrase {
+    visibility: hidden;
+  }
+  :global(html:is([data-intro='full'], [data-intro='quick'], [data-intro='done'])) .display__phrase:first-child {
+    visibility: visible;
+  }
+
+  .hero__title {
+    max-width: 24ch;
+    margin-bottom: 18px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.4rem, 0.95rem + 1.5vw, 2.25rem);
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .hero__em {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.14em;
+    letter-spacing: 0;
+    color: var(--forest);
+    padding-right: 0.04em;
+  }
+
+  .hero__sub {
+    max-width: 36rem;
+    margin-bottom: 34px;
+    color: var(--muted);
+    font-size: clamp(1rem, 0.94rem + 0.3vw, 1.1875rem);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .hero__ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 10px;
+    row-gap: 4px;
+    margin-top: 22px;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+  .hero__trust-item {
+    white-space: nowrap;
+  }
+  .hero__trust-sep {
+    margin-right: 10px;
+    color: var(--green-hover);
+  }
+
+  /* Scroll cue */
+  .scroll-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    transform: translateX(-50%);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .scroll-cue__track {
+    position: relative;
+    width: 1px;
+    height: 40px;
+    background: var(--line-strong);
+    overflow: hidden;
+  }
+  .scroll-cue__dot {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 14px;
+    background: var(--green-hover);
+    animation: cue 1.8s var(--ease-out) infinite;
+  }
+  @keyframes cue {
+    0% {
+      transform: translateY(-14px);
+    }
+    70%,
+    100% {
+      transform: translateY(40px);
+    }
+  }
+
+  /* Quick intro (repeat visits): start hidden, JS fades in over 0.4s. */
+  :global(html[data-intro='quick']) [data-intro-fade],
+  :global(html[data-intro='quick']) :global([data-nav-item]) {
+    opacity: 0;
+  }
+
+  @media (min-width: 768px) {
+    .display,
+    .hero__content > .hero__title {
+      max-width: 64vw;
+    }
+  }
+  @media (min-width: 1280px) {
+    .display {
+      max-width: 60vw;
+    }
+  }
+  @media (max-width: 767px) {
+    .hero {
+      justify-content: flex-start;
+      padding-top: calc(var(--header-h) + 28px);
+      padding-bottom: 104px;
+    }
+    .hero__tagline {
+      flex-wrap: wrap;
+      justify-content: center;
+      border-radius: 16px;
+      padding: 8px 14px;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      margin-bottom: 24px;
+    }
+    .hero__tagline-text {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero__tagline-sep {
+      display: none;
+    }
+    .hero__ctas {
+      width: 100%;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .hero__ctas :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>

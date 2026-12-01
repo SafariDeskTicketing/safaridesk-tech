@@ -1,0 +1,625 @@
+---
+/**
+ * Five decorative glass cards around the hero, built in HTML/SVG (no images).
+ *   tl = browser wireframe   tr = code snippet   bl = workflow chain
+ *   br = AI chat bubble      rm = deploy chip
+ * Desktop (>= 1280px): all five at the edges. Tablet: tl, tr, br.
+ * Mobile: bl + br, small and in normal flow beneath the CTAs.
+ * Each card has three wrappers so intro, mouse parallax and idle float
+ * never fight over the same transform.
+ */
+import { site } from '../content/site';
+const p = site.heroProps;
+---
+
+<div class="hero-props" aria-hidden="true" data-hero-props data-intro-fade>
+  <!-- top-left: mini browser with a wireframe site -->
+  <div class="prop prop--tl" data-prop="tl" data-depth="0.9">
+    <div class="prop__parallax" data-prop-parallax>
+      <div class="prop__float" data-prop-float>
+        <div class="glass card card--browser">
+          <div class="browser__bar">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="browser__url">
+              <svg viewBox="0 0 10 12" width="8" height="10"
+                ><rect x="1" y="5" width="8" height="6.5" rx="1.5" fill="currentColor"></rect><path
+                  d="M3 5V3.5a2 2 0 0 1 4 0V5"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.3"></path></svg
+              >
+              {p.browserUrl}
+            </span>
+          </div>
+          <div class="browser__body">
+            <div class="wf-nav"><i class="wf-logo"></i><i></i><i></i><i></i></div>
+            <div class="wf-hero">
+              <i class="wf-line wf-line--lg"></i>
+              <i class="wf-line wf-line--md"></i>
+              <span class="wf-btns"><i class="wf-btn"></i><i class="wf-btn wf-btn--ghost"></i></span>
+            </div>
+            <div class="wf-cols"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- top-right: code snippet -->
+  <div class="prop prop--tr" data-prop="tr" data-depth="0.6">
+    <div class="prop__parallax" data-prop-parallax>
+      <div class="prop__float" data-prop-float>
+        <div class="glass card card--code">
+          <div class="code__head">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="code__file">{p.codeFile}</span>
+          </div>
+          <pre class="code__body"><code><span class="ln">1</span><span class="f">on</span>(<span class="s">"lead"</span>, <span class="k">async</span> (l) =&gt; {"{"}
+<span class="ln">2</span>  <span class="k">await</span> <span class="f">crm</span>.<span class="f">add</span>(l);
+<span class="ln">3</span>  <span class="f">reply</span>(l, <span class="s">"Booked"</span>);</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- bottom-left: workflow chain -->
+  <div class="prop prop--bl" data-prop="bl" data-depth="1">
+    <div class="prop__parallax" data-prop-parallax>
+      <div class="prop__float" data-prop-float>
+        <div class="glass card card--flow">
+          {
+            p.workflow.map((step, i) => (
+              <>
+                {i > 0 && (
+                  <span class="flow__conn">
+                    <span class="flow__dash" />
+                  </span>
+                )}
+                <span class:list={['flow__node', i === p.workflow.length - 1 && 'flow__node--done']}>
+                  <span class="flow__icon">
+                    {i === 0 && (
+                      <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                        <circle cx="8" cy="5.5" r="2.6" />
+                        <path d="M3 14c.8-2.6 2.7-3.8 5-3.8s4.2 1.2 5 3.8" />
+                      </svg>
+                    )}
+                    {i === 1 && (
+                      <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+                        <path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" />
+                      </svg>
+                    )}
+                    {i === 2 && (
+                      <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m3.5 8.5 3 3 6-7" />
+                      </svg>
+                    )}
+                  </span>
+                  {step}
+                </span>
+              </>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- bottom-right: AI chat bubble with typing dots -->
+  <div class="prop prop--br" data-prop="br" data-depth="0.75">
+    <div class="prop__parallax" data-prop-parallax>
+      <div class="prop__float" data-prop-float>
+        <div class="glass card card--chat">
+          <div class="chat__head">
+            <span class="chat__avatar">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
+                <path d="M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6z"></path>
+              </svg>
+            </span>
+            <span class="chat__who">
+              <span class="chat__name">{p.chatName}</span>
+              <span class="chat__status"><i></i>{p.chatStatus}</span>
+            </span>
+          </div>
+          <p class="chat__bubble">{p.chatMessage}</p>
+          <p class="chat__typing"><i></i><i></i><i></i></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- right-middle: deploy chip -->
+  <div class="prop prop--rm" data-prop="rm" data-depth="0.5">
+    <div class="prop__parallax" data-prop-parallax>
+      <div class="prop__float" data-prop-float>
+        <div class="glass card card--chip">
+          <span class="chip__term">$</span>
+          <span class="chip__cmd">{p.deploy.label}</span>
+          <span class="chip__check">
+            <svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m3.5 8.5 3 3 6-7"></path>
+            </svg>
+          </span>
+          <span class="chip__live"><i></i>{p.deploy.status}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ---------- Placement ---------- */
+  .hero-props {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    text-align: left;
+  }
+  .prop {
+    position: absolute;
+    display: none;
+  }
+  .card {
+    color: var(--ink);
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  /* Tablet: three cards in the corners */
+  @media (min-width: 768px) {
+    .prop--tl,
+    .prop--tr,
+    .prop--br {
+      display: block;
+    }
+    .prop--tl {
+      left: var(--gutter);
+      top: calc(var(--header-h) + 4px);
+      width: 168px;
+    }
+    .prop--tr {
+      right: var(--gutter);
+      top: calc(var(--header-h) + 4vh);
+      width: max-content;
+    }
+    .prop--br {
+      right: var(--gutter);
+      bottom: 4vh;
+      width: 200px;
+    }
+  }
+
+  /* Landscape tablet / small laptop: the headline is wide here, so swap the
+     top-right code card for the short workflow chain in the bottom-left. */
+  @media (min-width: 1024px) and (max-width: 1279px) {
+    .prop--tr {
+      display: none;
+    }
+    .prop--bl {
+      display: block;
+      left: var(--gutter);
+      bottom: 5vh;
+    }
+  }
+
+  /* Desktop: all five in the side gutters */
+  @media (min-width: 1280px) {
+    .prop--bl,
+    .prop--rm {
+      display: block;
+    }
+    .prop--tl {
+      left: 2.6vw;
+      top: calc(var(--header-h) + 7vh);
+      width: clamp(200px, 15.5vw, 290px);
+    }
+    .prop--tr {
+      right: 2.4vw;
+      top: calc(var(--header-h) + 11vh);
+      width: max-content;
+    }
+    .prop--bl {
+      left: 3.4vw;
+      bottom: 12vh;
+    }
+    .prop--br {
+      right: 3.8vw;
+      bottom: 9vh;
+      width: clamp(200px, 15vw, 280px);
+    }
+    .prop--rm {
+      right: 1.6vw;
+      top: 51%;
+    }
+  }
+
+  /* Mobile: two small cards in flow beneath the CTAs */
+  @media (max-width: 767px) {
+    .hero-props {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 36px;
+    }
+    .prop--bl,
+    .prop--br {
+      display: block;
+      position: relative;
+    }
+    .prop--br {
+      width: min(100%, 250px);
+    }
+    .card {
+      rotate: 0deg !important;
+    }
+  }
+
+  .card--browser {
+    rotate: -4deg;
+  }
+  .card--code {
+    rotate: 3deg;
+  }
+  .card--flow {
+    rotate: 2deg;
+  }
+  .card--chat {
+    rotate: -3deg;
+  }
+  .card--chip {
+    rotate: -2deg;
+  }
+
+  .prop__parallax,
+  .prop__float {
+    will-change: transform;
+  }
+
+  /* ---------- Shared bits ---------- */
+  .dots {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .dots i {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--line-strong);
+  }
+  .dots i:first-child {
+    background: var(--green);
+  }
+  .dots i:nth-child(2) {
+    background: #9ddcb6;
+  }
+
+  /* ---------- Browser ---------- */
+  .card--browser {
+    overflow: hidden;
+  }
+  .browser__bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .browser__url {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 18px;
+    padding-inline: 8px;
+    border-radius: 999px;
+    background: rgba(10, 31, 22, 0.05);
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .browser__url svg {
+    color: var(--forest);
+  }
+  .browser__body {
+    display: grid;
+    gap: 10px;
+    padding: 10px 12px 14px;
+  }
+  .browser__body i {
+    display: block;
+    border-radius: 4px;
+    background: rgba(10, 31, 22, 0.08);
+  }
+  .wf-nav {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .wf-nav i {
+    width: 18px;
+    height: 4px;
+  }
+  .wf-nav .wf-logo {
+    width: 26px;
+    height: 7px;
+    margin-right: auto;
+    background: var(--forest);
+  }
+  .wf-hero {
+    display: grid;
+    gap: 6px;
+    padding: 12px 10px;
+    border-radius: 8px;
+    background: var(--mint);
+  }
+  .wf-line--lg {
+    width: 82%;
+    height: 8px;
+  }
+  .wf-line--md {
+    width: 58%;
+    height: 6px;
+  }
+  .wf-btns {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .browser__body .wf-btn {
+    width: 38px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--green);
+  }
+  .browser__body .wf-btn--ghost {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgba(14, 90, 58, 0.35);
+  }
+  .wf-cols {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .wf-cols i {
+    height: 30px;
+    border-radius: 6px;
+    background: rgba(10, 31, 22, 0.05);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  /* ---------- Code ---------- */
+  .code__head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .code__file {
+    font-size: 10.5px;
+    color: var(--muted);
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  }
+  .code__body {
+    margin: 0;
+    padding: 12px 14px 14px;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.75;
+    color: var(--ink);
+    white-space: pre;
+    overflow: hidden;
+  }
+  .code__body .ln {
+    display: inline-block;
+    width: 16px;
+    color: rgba(10, 31, 22, 0.35);
+  }
+  .code__body .k {
+    color: var(--forest);
+    font-weight: 700;
+  }
+  .code__body .f {
+    color: #15803d;
+  }
+  .code__body .s {
+    color: #3f7d4e;
+  }
+
+  /* ---------- Workflow chain ---------- */
+  .card--flow {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 12px;
+    white-space: nowrap;
+  }
+  .flow__node {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 10px 0 5px;
+    border-radius: 999px;
+    background: var(--white);
+    box-shadow: inset 0 0 0 1px var(--line);
+    font-weight: 500;
+    font-size: 12.5px;
+  }
+  .flow__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border-radius: 999px;
+    background: var(--mint);
+    color: var(--forest);
+  }
+  .flow__node--done {
+    background: var(--forest);
+    color: var(--white);
+    box-shadow: none;
+  }
+  .flow__node--done .flow__icon {
+    background: var(--green);
+    color: var(--ink);
+  }
+  /* Dashed connector: a striped strip slid with transform (no repaint-heavy props). */
+  .flow__conn {
+    position: relative;
+    width: 26px;
+    height: 2px;
+    overflow: hidden;
+  }
+  .flow__dash {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 200%;
+    background: repeating-linear-gradient(90deg, var(--green-hover) 0 5px, transparent 5px 9px);
+    animation: dash-flow 0.9s linear infinite;
+  }
+  @keyframes dash-flow {
+    to {
+      transform: translateX(-9px);
+    }
+  }
+
+  /* ---------- Chat ---------- */
+  .card--chat {
+    padding: 12px;
+  }
+  .chat__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .chat__avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--forest);
+    color: var(--green);
+  }
+  .chat__who {
+    display: grid;
+  }
+  .chat__name {
+    font-weight: 500;
+    font-size: 12px;
+  }
+  .chat__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+  .chat__status i {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--green);
+  }
+  .chat__bubble {
+    margin: 0 0 8px;
+    padding: 9px 12px;
+    border-radius: 12px 12px 12px 4px;
+    background: var(--mint);
+    color: var(--ink);
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+  .chat__typing {
+    display: inline-flex;
+    gap: 4px;
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 12px 12px 12px 4px;
+    background: var(--white);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .chat__typing i {
+    width: 5px;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--forest);
+    animation: typing 1.2s ease-in-out infinite;
+  }
+  .chat__typing i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .chat__typing i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  @keyframes typing {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.35;
+    }
+    30% {
+      transform: translateY(-3px);
+      opacity: 1;
+    }
+  }
+
+  /* ---------- Deploy chip ---------- */
+  .card--chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 12px 0 8px;
+    border-radius: 999px;
+    font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .chip__term {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--green);
+    font-weight: 700;
+  }
+  .chip__check {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--green);
+    color: var(--ink);
+  }
+  .chip__live {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--forest);
+    font-weight: 700;
+  }
+  .chip__live i {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--green);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+  }
+
+  @media (max-width: 767px) {
+    .card--flow {
+      padding: 8px 10px;
+    }
+    .flow__node {
+      font-size: 12px;
+    }
+  }
+</style>
