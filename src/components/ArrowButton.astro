@@ -1,0 +1,35 @@
+---
+/** Pill button with the sliding arrow icon. `variant="primary"` also gets the magnetic hover. */
+interface Props {
+  href: string;
+  label: string;
+  variant?: 'primary' | 'ghost';
+  size?: 'md' | 'sm';
+  arrow?: boolean;
+  class?: string;
+  [key: `data-${string}`]: string | boolean | undefined;
+}
+const { href, label, variant = 'primary', size = 'md', arrow = variant === 'primary', class: className, ...rest } =
+  Astro.props;
+---
+
+<a
+  href={href}
+  class:list={['btn', `btn-${variant}`, size === 'sm' && 'btn-sm', className]}
+  data-magnetic={variant === 'primary' ? '' : undefined}
+  {...rest}
+>
+  <span class="btn__label" data-magnetic-inner>{label}</span>
+  {
+    arrow && (
+      <span class="btn__icon" aria-hidden="true" data-magnetic-inner>
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" />
+        </svg>
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" />
+        </svg>
+      </span>
+    )
+  }
+</a>

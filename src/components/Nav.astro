@@ -1,0 +1,290 @@
+---
+import { site } from '../content/site';
+import Wordmark from './Wordmark.astro';
+import ArrowButton from './ArrowButton.astro';
+---
+
+<header class="site-header" data-header>
+  <div class="site-header__bg" aria-hidden="true"></div>
+  <div class="site-header__inner container-x" data-header-inner>
+    <a href="#top" class="site-header__logo" aria-label={`${site.name}, back to top`} data-nav-logo>
+      <Wordmark />
+    </a>
+
+    <nav class="site-header__nav" aria-label="Primary">
+      <div class="nav-track" data-nav-track>
+        <span class="nav-track__indicator" data-nav-indicator aria-hidden="true"></span>
+        <ul class="nav-track__list">
+          {
+            site.nav.links.map((link) => (
+              <li data-nav-item>
+                <a class="nav-link" href={link.href} data-nav-link={link.href.slice(1)}>
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </nav>
+
+    <div class="site-header__actions">
+      <p class="pill status-pill" data-nav-item>
+        <span class="pulse-dot" aria-hidden="true"></span>
+        {site.nav.status}
+      </p>
+      <span data-nav-item class="site-header__cta">
+        <ArrowButton href={site.cta.href} label={site.cta.label} size="sm" />
+      </span>
+      <button
+        type="button"
+        class="menu-btn on-dark"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        data-menu-toggle
+      >
+        <span class="sr-only" data-menu-toggle-label>Open menu</span>
+        <span class="menu-btn__lines" aria-hidden="true">
+          <span class="menu-btn__line"></span>
+          <span class="menu-btn__line"></span>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: var(--header-h);
+    pointer-events: none;
+    transition: transform 0.5s var(--ease-expo);
+  }
+  .site-header > * {
+    pointer-events: auto;
+  }
+  .site-header__bg {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: var(--header-h-compact);
+    background: rgba(255, 255, 255, 0.8);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    transition: opacity 0.35s var(--ease-out);
+    pointer-events: none;
+  }
+  .site-header__inner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: var(--header-h);
+    transition: transform 0.45s var(--ease-expo);
+  }
+
+  /* Scrolled: frosted bar, compact height (transform only, no layout). */
+  .site-header.is-scrolled .site-header__bg {
+    opacity: 1;
+  }
+  .site-header.is-scrolled .site-header__inner {
+    transform: translateY(calc((var(--header-h-compact) - var(--header-h)) / 2));
+  }
+  /* Hidden while scrolling down. */
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+
+  .site-header__logo {
+    display: inline-flex;
+    border-radius: 10px;
+    flex: none;
+  }
+
+  /* Desktop links with the sliding mint pill */
+  .site-header__nav {
+    display: none;
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .nav-track {
+    position: relative;
+  }
+  .nav-track__indicator {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--mint);
+    clip-path: inset(0 100% 0 0 round 999px);
+    opacity: 0;
+    transition:
+      clip-path 0.55s var(--ease-expo),
+      opacity 0.3s var(--ease-out);
+  }
+  .nav-track__list {
+    position: relative;
+    display: flex;
+    gap: 2px;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    height: 38px;
+    padding-inline: 16px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: color 0.25s var(--ease-out);
+  }
+  .nav-link:hover {
+    color: var(--forest);
+  }
+  .nav-link[aria-current] {
+    color: var(--forest);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .status-pill {
+    display: none;
+    height: 34px;
+    padding-inline: 14px;
+    font-size: 13px;
+  }
+
+  /* Menu button: two lines that morph into an X */
+  .menu-btn {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--white);
+    transition: background-color 0.3s var(--ease-out);
+  }
+  .menu-btn__lines {
+    position: relative;
+    width: 18px;
+    height: 10px;
+  }
+  .menu-btn__line {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.45s var(--ease-expo);
+  }
+  .menu-btn__line:first-child {
+    top: 0;
+  }
+  .menu-btn__line:last-child {
+    bottom: 0;
+  }
+  .menu-btn[aria-expanded='true'] {
+    background: var(--green);
+    color: var(--ink);
+  }
+  .menu-btn[aria-expanded='true'] .menu-btn__line:first-child {
+    transform: translateY(4.25px) rotate(45deg);
+  }
+  .menu-btn[aria-expanded='true'] .menu-btn__line:last-child {
+    transform: translateY(-4.25px) rotate(-45deg);
+  }
+
+  /* Menu open: header sits on the dark overlay */
+  :global(html.menu-open) .site-header {
+    transform: none;
+  }
+  :global(html.menu-open) .site-header__bg {
+    opacity: 0;
+  }
+  :global(html.menu-open) .site-header :global(.wordmark) {
+    color: var(--white);
+  }
+  :global(html.menu-open) .site-header :global(.wordmark__suffix) {
+    color: var(--green);
+  }
+  /* The wrapper is animated by GSAP (intro), so the CSS fade lives on the inner button. */
+  .site-header__cta {
+    display: inline-flex;
+  }
+  .site-header__cta :global(.btn) {
+    transition:
+      opacity 0.3s var(--ease-out),
+      visibility 0.3s,
+      background-color 0.25s var(--ease-out);
+  }
+  :global(html.menu-open) .site-header__cta :global(.btn) {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    .site-header__nav {
+      display: block;
+    }
+    .status-pill {
+      display: inline-flex;
+    }
+    .menu-btn {
+      display: none;
+    }
+  }
+  @media (max-width: 1023px) {
+    .site-header__actions {
+      gap: 8px;
+    }
+    .site-header__cta :global(.btn) {
+      height: 40px;
+      padding-inline: 14px 8px;
+      font-size: 13.5px;
+    }
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+    }
+  }
+  /* Small phones: keep logo, CTA and menu button on one row without overflow. */
+  @media (max-width: 479px) {
+    .site-header__inner {
+      gap: 8px;
+    }
+    .site-header__logo :global(.wordmark) {
+      font-size: 17px;
+      gap: 8px;
+    }
+    .site-header__logo :global(.wordmark__mark) {
+      width: 26px;
+      height: 26px;
+    }
+    .site-header__cta :global(.btn) {
+      padding-inline: 14px;
+    }
+    .site-header__cta :global(.btn__icon) {
+      display: none;
+    }
+  }
+  @media (max-width: 419px) {
+    .site-header__logo :global(.wordmark__suffix) {
+      display: none;
+    }
+  }
+  @media (max-width: 1180px) and (min-width: 1024px) {
+    .status-pill {
+      display: none;
+    }
+  }
+</style>

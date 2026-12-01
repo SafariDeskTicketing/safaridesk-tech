@@ -1,0 +1,119 @@
+---
+import { site } from '../content/site';
+import ArrowButton from './ArrowButton.astro';
+---
+
+<div id="mobile-menu" class="mobile-menu on-dark" data-mobile-menu hidden>
+  <div class="mobile-menu__glow" aria-hidden="true"></div>
+  <div class="mobile-menu__inner container-x">
+    <nav aria-label="Mobile">
+      <ul class="mobile-menu__list">
+        {
+          site.nav.links.map((link, i) => (
+            <li class="mobile-menu__item">
+              <a class="mobile-menu__link" href={link.href} data-menu-link>
+                <span class="mobile-menu__index" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <span class="mobile-menu__text">{link.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="mobile-menu__footer" data-menu-footer>
+      <ArrowButton href={site.cta.href} label={site.cta.label} class="mobile-menu__cta" data-menu-link />
+      <p class="mobile-menu__meta">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>{site.location}</span>
+        <span aria-hidden="true">·</span>
+        <span>{site.nav.status}</span>
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    color: var(--white);
+    background: var(--ink);
+    clip-path: inset(0 0 100% 0);
+    overflow: hidden;
+  }
+  .mobile-menu__glow {
+    position: absolute;
+    inset: auto -30% -40% -30%;
+    height: 80%;
+    background: radial-gradient(closest-side, rgba(14, 90, 58, 0.9), rgba(14, 90, 58, 0));
+    pointer-events: none;
+  }
+  .mobile-menu__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    padding-top: calc(var(--header-h) + 24px);
+    padding-bottom: max(28px, env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  .mobile-menu__list {
+    display: flex;
+    flex-direction: column;
+  }
+  .mobile-menu__item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  /* The link is the reveal mask; its own focus outline is not clipped. */
+  .mobile-menu__link {
+    overflow: hidden;
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    padding-block: 12px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(2.25rem, 9vw, 3.75rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    border-radius: 8px;
+  }
+  .mobile-menu__link:hover .mobile-menu__text,
+  .mobile-menu__link:focus-visible .mobile-menu__text {
+    color: var(--green);
+  }
+  .mobile-menu__text {
+    transition: color 0.25s var(--ease-out);
+  }
+  .mobile-menu__index {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.62);
+    transform: translateY(-0.9em);
+  }
+  .mobile-menu__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding-top: 32px;
+  }
+  .mobile-menu__footer :global(.mobile-menu__cta) {
+    width: 100%;
+    height: 56px;
+  }
+  .mobile-menu__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.75);
+  }
+</style>
