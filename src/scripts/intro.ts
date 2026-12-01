@@ -90,19 +90,19 @@ function playFull(): Promise<void> {
     });
 
     // a. 0–0.5s: wordmark fades in at the nav-logo position, progress line runs.
-    tl.to(logo, { opacity: 1, duration: 0.45, ease: 'power2.out' }, 0)
-      .fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'power2.inOut' }, 0)
+    tl.to(logo, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 0)
+      .fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: 0.38, ease: 'power2.inOut' }, 0)
 
-      // b. 0.45–1.0s: overlay lifts to reveal the page.
+      // b. 0.35–0.85s: overlay lifts to reveal the page (the big, blurred grey
+      //    phrase is visible for a beat before it starts to settle).
       .fromTo(
         preloader,
         { clipPath: 'inset(0% 0% 0% 0%)' },
-        { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.55, ease: 'power4.inOut' },
-        0.45,
+        { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.5, ease: 'power3.inOut' },
+        0.35,
       )
 
-      // c. 0.75–1.65s: phrase 1 settles from oversized, skewed, blurred and grey.
-      //    Starts just as the lifting overlay uncovers the middle of the screen.
+      // c. 0.72–1.62s: phrase 1 settles from oversized, skewed, blurred and grey.
       .fromTo(
         first,
         { scale: 1.6, skewX: -12, filter: 'blur(12px)', opacity: 0.25, color: grey },
@@ -116,7 +116,7 @@ function playFull(): Promise<void> {
           ease: 'expo.out',
           clearProps: 'filter,color,transform',
         },
-        0.75,
+        0.72,
       )
 
       // Flow lines draw on behind everything.
