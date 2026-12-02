@@ -318,6 +318,12 @@ export const site = {
       { label: 'Privacy policy', href: '/privacy' },
       { label: 'Terms', href: '/terms' },
     ],
+    // Black strip at the very bottom of every page.
+    strip: {
+      legalName: 'SafariDesk LLC',
+      credit: 'Designed & built by',
+      brand: 'SafariDesk Tech',
+    },
   },
 };
 
