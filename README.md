@@ -59,14 +59,16 @@ Every size and offset in `site.ts` is in grid pixels. It's multiplied by `u = mi
 
 Image props are positioned from a corner of the hero (`anchor`). For right and bottom anchors, a positive offset moves the prop inward.
 
-## Swapping the hero images
+## Hero images
 
-The images in `public/hero/` are **neutral grey placeholders**. To use the real ones:
+The nine props in `public/hero/` are cut out of free Unsplash photos (commercial use OK, no attribution required). `scripts/hero-images/README.md` lists the sources and explains how to regenerate them.
 
-1. Export each image as a transparent PNG at the size listed in `site.ts` → `props` (for example `mouse.png` is 248 × 394), with the same file name.
-   The files are `mouse`, `plant`, `notebook`, `laptop`, `stylus`, `highlighter`, `coffee`, `clip-1` and `clip-2`.
-2. Also save a `.webp` version next to each PNG. Browsers get the WebP and fall back to the PNG. For example, run `cwebp -q 86 -alpha_q 90 mouse.png -o mouse.webp`.
-3. If an image needs a different size, change its `w`/`h` in `site.ts`. Nothing else needs to change.
+To swap one for a different image:
+
+1. Make a transparent PNG at **2× the slot size** listed in `site.ts` → `props`, using the same file name. For example, `mouse.png` is 496 × 788 for a 248 × 394 slot.
+   The files are `mouse`, `plant`, `notebook`, `laptop`, `stylus`, `phone`, `coffee`, `clip-1` and `clip-2`.
+2. Save a `.webp` version next to it. Browsers get the WebP and fall back to the PNG. For example, run `cwebp -q 86 -alpha_q 90 mouse.png -o mouse.webp`.
+3. If an item is cut off by its photo's frame, put the straight cut on the side that sits off-screen in the hero (for example, top and right for `plant`).
 
 `mouse`, `plant` and `laptop` are preloaded, because they're on screen first. The rest load lazily.
 

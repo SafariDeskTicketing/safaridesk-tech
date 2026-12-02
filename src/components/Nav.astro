@@ -141,6 +141,9 @@ import { site } from '../content/site';
     place-items: center;
     width: 34px;
     height: 34px;
+    border-radius: 50%;
+    /* Soft white backing: the plant photo sits behind these icons. */
+    background: rgba(255, 255, 255, 0.88);
     color: var(--c-text);
     transition: color 200ms ease;
   }
@@ -153,9 +156,12 @@ import { site } from '../content/site';
   .burger {
     display: none;
     place-items: center;
-    width: 44px;
-    height: 44px;
-    margin-right: -10px;
+    width: 48px;
+    height: 48px;
+    margin-right: -6px;
+    border-radius: 50%;
+    /* Soft white backing: the plant photo sits behind this corner. */
+    background: rgba(255, 255, 255, 0.88);
   }
   .burger__bars {
     position: relative;

@@ -109,14 +109,18 @@ export const site = {
    * from: where the prop starts ('left' | 'right' | 'bottom' = fully off that edge).
    * rotate: [start, end] in degrees. start/duration in ms. show: per level.
    * parallax: scroll parallax level (% of scroll distance; negative = moves up faster).
+   * Images are 2x the slot size (see scripts/hero-images/).
+   * Offsets match the reference, except plant yo at level 3 (-60, reference
+   * 273): the reference puts the plant behind the headline on phones; here it
+   * stays in the top-right corner so no prop sits behind the text.
    */
   props: [
     { name: 'mouse', w: 248, h: 394, anchor: 'top-left', xo: [-15, -101, -140, -229], yo: [6, -20, 34, -38], from: 'left', fromY: 0, rotate: [-90, 53], start: 500, duration: 2500, show: [true, true, true, true], parallax: -10, preload: true },
-    { name: 'plant', w: 700, h: 600, anchor: 'top-right', xo: [-92, -172, -150, -115], yo: [-149, -168, -158, 273], from: 'right', fromY: -500, rotate: [90, 0], start: 500, duration: 2500, show: [true, true, true, true], parallax: -15, preload: true },
+    { name: 'plant', w: 700, h: 600, anchor: 'top-right', xo: [-92, -172, -150, -115], yo: [-149, -168, -158, -60], from: 'right', fromY: -500, rotate: [90, 0], start: 500, duration: 2500, show: [true, true, true, true], parallax: -15, preload: true },
     { name: 'notebook', w: 900, h: 1000, anchor: 'bottom-left', xo: [-372, -372, -540, -638], yo: [-484, -484, -520, -522], from: 'left', fromY: 0, rotate: [45, 0], start: 650, duration: 2500, show: [true, true, true, false], parallax: -20, preload: false },
     { name: 'laptop', w: 730, h: 520, anchor: 'bottom-right', xo: [-364, -383, -479, -553], yo: [-155, -174, -180, -202], from: 'right', fromY: 0, rotate: [-65, 0], start: 700, duration: 1500, show: [true, true, true, false], parallax: -15, preload: true },
     { name: 'stylus', w: 300, h: 500, anchor: 'bottom-right', xo: [222, 222, 105, 8], yo: [8, 8, -17, -10], from: 'right', fromY: 0, rotate: [90, 0], start: 500, duration: 1500, show: [true, true, true, false], parallax: -25, preload: false },
-    { name: 'highlighter', w: 200, h: 300, anchor: 'bottom-left', xo: [134, 134, -2, -57], yo: [67, 67, 50, 6], from: 'bottom', fromY: 0, rotate: [90, 0], start: 1050, duration: 1500, show: [true, true, true, false], parallax: -30, preload: false },
+    { name: 'phone', w: 200, h: 300, anchor: 'bottom-left', xo: [134, 134, -2, -57], yo: [67, 67, 50, 6], from: 'bottom', fromY: 0, rotate: [90, 0], start: 1050, duration: 1500, show: [true, true, true, false], parallax: -30, preload: false },
     { name: 'coffee', w: 300, h: 400, anchor: 'bottom-left', xo: [181, 181, 30, -39], yo: [-170, -170, -190, -212], from: 'bottom', fromY: 0, rotate: [-90, 0], start: 1250, duration: 1500, show: [true, true, false, false], parallax: -25, preload: false },
     { name: 'clip-1', w: 50, h: 100, anchor: 'bottom-left', xo: [393, 393, 201, 81], yo: [218, 218, 183, 191], from: 'bottom', fromY: 0, rotate: [-90, 0], start: 500, duration: 1500, show: [true, true, true, false], parallax: -30, preload: false },
     { name: 'clip-2', w: 50, h: 100, anchor: 'bottom-left', xo: [346, 346, 165, 36], yo: [255, 255, 237, 231], from: 'bottom', fromY: 0, rotate: [90, 310], start: 550, duration: 2000, show: [true, true, true, false], parallax: -25, preload: false },

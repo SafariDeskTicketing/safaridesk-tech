@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # local tooling
 .claude/
+
+# raw source photos for hero props (not shipped)
+hero-src/
+.tools/
