@@ -1,85 +1,77 @@
 # SafaDesk Tech website
 
-Marketing site for SafaDesk Tech, an on-demand software team for small and mid-sized businesses.
+Marketing site for SafaDesk Tech. Built with **Astro 7**, **Tailwind CSS v4** and **GSAP** (with ScrollTrigger), in TypeScript. It uses no jQuery and no slider plugin.
 
-Built with **Astro 7**, **Tailwind CSS v4**, **GSAP** (with SplitText) and **Lenis**, in TypeScript.
-Phase 1 covers the opening animation, the sticky nav (with the mobile menu) and the hero.
-The other sections are anchored stubs for now.
+Phase 1 is the fixed header, the mobile menu and the full-screen hero. The other sections (`#services #work #process #pricing #faq #contact`) are empty anchored stubs for now.
 
 ## Run it
 
-You need **Node 22.23.4 or newer**, because Astro 7 requires it. `.nvmrc` pins a version. With nvm, run `nvm use`.
+You need **Node 22.23.4 or newer** (Astro 7 requires it). `.nvmrc` pins a version; with nvm, run `nvm use`.
 
 ```bash
 npm install
 npm run dev       # http://localhost:4321
+npm run build     # static site in dist/
+npm run preview   # serve dist/ locally
+npm run check     # type-check
 ```
 
-## Build
+Set the real domain at build time so canonical URLs are correct: `SITE_URL=https://your-domain.com npm run build`.
 
-```bash
-npm run build     # static output in dist/
-npm run preview   # serve dist/ locally on http://localhost:4321
-```
+## Where things live
 
-`dist/` is plain static files, so you can deploy it to any static host (Netlify, Vercel, Cloudflare Pages, S3 and so on).
-Before launch, set the real domain so the canonical and Open Graph URLs are correct:
+Copy, colours, image paths, timings and hero geometry are all in **`src/content/site.ts`**.
 
-```bash
-SITE_URL=https://your-domain.com npm run build
-```
-
-You can also edit the `site` fallback in `astro.config.mjs`.
-
-## Where to edit things
-
-| What | Where |
+| What | Where in `site.ts` |
 | --- | --- |
-| **All copy**: nav links, status pill, hero phrases and colours, tagline, H1, subhead, CTAs, trust line, text in the hero cards, SEO title and description | `src/content/site.ts` |
-| **Colours, radius, shadows, easing** | `src/styles/tokens.css` (CSS variables, also exposed to Tailwind as `bg-ink`, `text-forest`, `rounded-card`, `shadow-soft` and so on) |
-| Global styles: buttons, pills, glass cards, focus rings | `src/styles/global.css` |
-| Fonts (self-hosted, preloaded, metric-matched fallbacks) | files in `src/assets/fonts/`, config in `astro.config.mjs` |
-| Logo placeholder | `src/components/Wordmark.astro`, `public/favicon.svg` |
-| Social image placeholder (1200 × 630) | `public/og-image.png` |
+| SEO title and description | `seo` |
+| Colours (set on `<html>` as `--c-*` variables) | `colors` |
+| Nav links, LinkedIn URL, email | `nav` |
+| Headlines, tagline, button, hidden H1 text | `hero` |
+| Font sizes, letter-spacing and offsets per breakpoint | `type` |
+| Each image prop: size, corner anchor, offsets, entry side, rotation, start, duration, visibility, parallax level | `props` |
+| Entrance timings (ms), eases and text parallax levels | `timing` |
 
-### Components
+Other files:
 
 ```
-src/
-  components/
-    Preloader.astro     opening overlay (wordmark + progress line)
-    Nav.astro           sticky header, sliding active pill, CTA
-    MobileMenu.astro    full-screen menu below 1024px
-    Hero.astro          location pill, cycling headline, H1, CTAs, scroll cue
-    HeroProps.astro     the five glass cards around the hero
-    FlowLines.astro     green SVG strokes in the background
-    ArrowButton.astro   pill button with the sliding arrow and magnetic hover
-    Wordmark.astro      text and SVG logo placeholder
-  layouts/Base.astro    <head>, SEO and OG tags, fonts, skip link, intro-mode boot script
-  pages/index.astro     page and section stubs (#services #work #process #pricing #faq #contact)
-  scripts/              client-side code; GSAP and Lenis load only in the browser
-    main.ts             entry point
-    intro.ts            GSAP master timeline (full / quick)
-    headline-cycle.ts   cycles the display phrases
-    hero-props.ts       mouse parallax, idle float, flow-line drift, magnetic buttons
-    nav.ts              scroll states and the active-section pill
-    mobile-menu.ts      open and close, scroll lock, focus trap
-    smooth-scroll.ts    Lenis setup and anchor scrolling with the header offset
+src/components/Nav.astro         fixed header (transparent → white after the hero), hamburger
+src/components/MobileMenu.astro  full-screen white menu below 1025px
+src/components/Hero.astro        hero layout (pure CSS, final state)
+src/scripts/hero.ts              GSAP entrance timeline + scroll parallax
+src/scripts/nav.ts               header state, active link, mobile menu behaviour
+src/assets/fonts/                Montserrat 800, Poppins 500/600 (self-hosted, OFL)
+public/hero/                     hero images
 ```
 
-## Motion behaviour
+## How the hero scales
 
-- **First visit in a browser session:** the full opening sequence plays (about 2.2s). The choice is stored in `sessionStorage` under `sd-intro-seen`.
-- **Later visits, deep links (`/#pricing`), or when storage is blocked:** a 0.4s fade-in plays instead.
-- **`prefers-reduced-motion`:** there's no preloader, no headline cycling (the final phrase shows), no parallax or float, and no smooth-scroll takeover.
-- **Fallback:** if the script bundle hasn't started after 4.5s, a failsafe in `Base.astro` shows the static page.
+The hero uses a four-level responsive grid, the same model as the reference design:
 
-To see the full intro again, run `sessionStorage.clear()` in the console and reload.
+| Level | Viewport width | Grid |
+| --- | --- | --- |
+| 0 | 1024px and up | 1240 × 868 |
+| 1 | 778–1023px | 1024 × 768 |
+| 2 | 480–777px | 778 × 960 |
+| 3 | under 480px | 480 × 720 |
 
-## Accessibility notes
+Every size and offset in `site.ts` is in grid pixels. It's multiplied by `u = min(1, viewportWidth / gridWidth, viewportHeight / gridHeight)`, so the whole composition scales together.
 
-- There's exactly one `<h1>`. The big cycling headline is decorative (`aria-hidden`).
-- Green CTAs use ink text (7.4:1). Green is never used for small text on light backgrounds.
-  The green headline phrase uses `--green-hover` so large text keeps at least 3:1 contrast.
-- The page has a skip link, landmarks, green focus rings, and `aria-current` on the active nav link.
-  The mobile menu has `aria-expanded`, a focus trap, closes on Esc, and makes the background inert while open.
+Image props are positioned from a corner of the hero (`anchor`). For right and bottom anchors, a positive offset moves the prop inward.
+
+## Swapping the hero images
+
+The images in `public/hero/` are **neutral grey placeholders**. To use the real ones:
+
+1. Export each image as a transparent PNG at the size listed in `site.ts` → `props` (for example `mouse.png` is 248 × 394), with the same file name.
+   The files are `mouse`, `plant`, `notebook`, `laptop`, `stylus`, `highlighter`, `coffee`, `clip-1` and `clip-2`.
+2. Also save a `.webp` version next to each PNG. Browsers get the WebP and fall back to the PNG. For example, run `cwebp -q 86 -alpha_q 90 mouse.png -o mouse.webp`.
+3. If an image needs a different size, change its `w`/`h` in `site.ts`. Nothing else needs to change.
+
+`mouse`, `plant` and `laptop` are preloaded, because they're on screen first. The rest load lazily.
+
+## Motion
+
+- On page load, the hero fades in over 800ms. Three headlines flip in and out in 3D at the same spot and the last one stays. The tagline and button flip up, and the props fly in from off screen and rotate into place. Everything plays once.
+- On scroll, each layer moves by `scrollY × level / 100` (text +15, button +20, props −10 to −30). Levels are in `site.ts`.
+- With `prefers-reduced-motion` (or without JS), the hero renders straight in its final state: last headline, tagline, button and props in place, with no parallax.
