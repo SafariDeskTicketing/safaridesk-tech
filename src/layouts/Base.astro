@@ -2,98 +2,77 @@
 import { Font } from 'astro:assets';
 import '../styles/global.css';
 import { site } from '../content/site';
-import Preloader from '../components/Preloader.astro';
 import Nav from '../components/Nav.astro';
 import MobileMenu from '../components/MobileMenu.astro';
 
-interface Props {
+const { title = site.seo.title, description = site.seo.description } = Astro.props as {
   title?: string;
   description?: string;
-}
-
-const { title = site.seo.title, description = site.seo.description } = Astro.props;
+};
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(site.seo.ogImage, Astro.site);
+
+// Colours from site.ts become --c-* variables (e.g. heroBg -> --c-hero-bg).
+const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
+const colorVars = Object.entries(site.colors)
+  .map(([k, v]) => `--c-${kebab(k)}:${v}`)
+  .join(';');
+
+// Preload the three props that are on screen first (laptop is hidden below 480px).
+const preloads = site.props
+  .filter((p) => p.preload)
+  .map((p) => ({ href: `/hero/${p.name}.webp`, media: p.show[3] ? undefined : '(min-width: 480px)' }));
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" style={colorVars}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#F7FAF8" />
-
-    <!-- Favicon placeholder until the logo file arrives -->
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-
-    <!-- Open Graph / social (image is a placeholder) -->
+    <meta name="theme-color" content={site.colors.heroBg} />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={site.seo.ogImageAlt} />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
+    <!-- Favicon placeholder until the logo file arrives -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    {preloads.map((p) => <link rel="preload" as="image" type="image/webp" href={p.href} media={p.media} />)}
 
     <!--
-      Decide the intro mode before first paint so nothing flashes:
-        full  = first visit this session (full opening sequence)
-        quick = later visits, deep links, or storage unavailable (0.4s)
-        none  = prefers-reduced-motion (static page, final phrase)
-      A failsafe drops to "none" if the script bundle never starts.
+      Motion is opt-in: without JS, or with prefers-reduced-motion, the hero
+      renders in its final state. With motion, the stage starts hidden and the
+      hero timeline fades it in. Failsafe: show it if the script never starts.
     -->
     <script is:inline>
       (function () {
         var d = document.documentElement;
-        var mode = 'full';
         try {
-          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) mode = 'none';
-          else if (location.hash && location.hash !== '#top') mode = 'quick';
-          else if (sessionStorage.getItem('sd-intro-seen')) mode = 'quick';
-        } catch (e) {
-          mode = mode === 'none' ? 'none' : 'quick';
-        }
-        d.setAttribute('data-intro', mode);
-        if (mode !== 'none') {
-          setTimeout(function () {
-            if (!window.__sdIntroStarted) d.setAttribute('data-intro', 'none');
-          }, 4500);
-        }
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        } catch (e) {}
+        d.classList.add('hero-motion');
+        setTimeout(function () {
+          if (!window.__heroStarted) d.classList.remove('hero-motion');
+        }, 3000);
       })();
     </script>
 
-    <Font cssVariable="--font-clash" preload={[{ weight: 700 }]} />
-    <Font cssVariable="--font-general" preload={[{ weight: 400 }]} />
-    <Font cssVariable="--font-instrument" />
+    <Font cssVariable="--font-montserrat" preload />
+    <Font cssVariable="--font-poppins" preload={[{ weight: 600 }]} />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <Preloader />
     <Nav />
     <MobileMenu />
-
     <main id="main" tabindex="-1">
       <slot />
     </main>
-
-    <footer class="site-footer">
-      <div class="container-x site-footer__inner">
-        <p>© {new Date().getFullYear()} {site.name}</p>
-        <p>{site.location}</p>
-      </div>
-    </footer>
-
     <script>
-      import '../scripts/main';
+      import '../scripts/nav';
+      import '../scripts/hero';
     </script>
   </body>
 </html>
@@ -101,17 +80,5 @@ const ogImage = new URL(site.seo.ogImage, Astro.site);
 <style>
   main:focus {
     outline: none;
-  }
-  .site-footer {
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 14px;
-  }
-  .site-footer__inner {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
-    padding-block: 28px;
   }
 </style>

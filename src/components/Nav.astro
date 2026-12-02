@@ -1,55 +1,57 @@
 ---
 import { site } from '../content/site';
-import Wordmark from './Wordmark.astro';
-import ArrowButton from './ArrowButton.astro';
 ---
 
 <header class="site-header" data-header>
-  <div class="site-header__bg" aria-hidden="true"></div>
-  <div class="site-header__inner container-x" data-header-inner>
-    <a href="#top" class="site-header__logo" aria-label={`${site.name}, back to top`} data-nav-logo>
-      <Wordmark />
+  <div class="site-header__bar">
+    <a href="#top" class="logo" aria-label={`${site.name}, back to top`}>
+      <!-- Placeholder mark + wordmark until the logo file arrives -->
+      <svg class="logo__mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false">
+        <rect width="30" height="30" rx="8" fill="var(--c-button-bg)"></rect>
+        <rect x="7" y="8.5" width="12" height="4.5" rx="2.25" fill="#fff"></rect>
+        <rect x="11" y="17" width="12" height="4.5" rx="2.25" fill="var(--c-green-hover)"></rect>
+      </svg>
+      <span class="logo__text">{site.name}</span>
     </a>
 
-    <nav class="site-header__nav" aria-label="Primary">
-      <div class="nav-track" data-nav-track>
-        <span class="nav-track__indicator" data-nav-indicator aria-hidden="true"></span>
-        <ul class="nav-track__list">
-          {
-            site.nav.links.map((link) => (
-              <li data-nav-item>
-                <a class="nav-link" href={link.href} data-nav-link={link.href.slice(1)}>
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        {
+          site.nav.links.map((link) => (
+            <li>
+              <a class="nav-link" href={link.href} data-nav-link={link.href.slice(1)}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </nav>
 
-    <div class="site-header__actions">
-      <p class="pill status-pill" data-nav-item>
-        <span class="pulse-dot" aria-hidden="true"></span>
-        {site.nav.status}
-      </p>
-      <span data-nav-item class="site-header__cta">
-        <ArrowButton href={site.cta.href} label={site.cta.label} size="sm" />
-      </span>
-      <button
-        type="button"
-        class="menu-btn on-dark"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        data-menu-toggle
-      >
-        <span class="sr-only" data-menu-toggle-label>Open menu</span>
-        <span class="menu-btn__lines" aria-hidden="true">
-          <span class="menu-btn__line"></span>
-          <span class="menu-btn__line"></span>
-        </span>
-      </button>
-    </div>
+    <ul class="social" aria-label="Contact links">
+      <li>
+        <a class="social__link" href={site.nav.linkedin} aria-label={`${site.name} on LinkedIn`} rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path
+              d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.83v1.5h.06c.53-.95 1.84-1.95 3.79-1.95 4.05 0 4.8 2.5 4.8 5.76v5.69h-4v-5.04c0-1.2-.02-2.75-1.79-2.75-1.79 0-2.06 1.31-2.06 2.66v5.13h-4v-11Z"
+            ></path>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="social__link" href={`mailto:${site.nav.email}`} aria-label={`Email ${site.name}`}>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <rect x="3" y="5.5" width="18" height="13" rx="2"></rect>
+            <path d="m3.5 6.5 8.5 6.5 8.5-6.5" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+      </li>
+    </ul>
+
+    <button type="button" class="burger" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+      <span class="sr-only" data-menu-label>Open menu</span>
+      <span class="burger__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
   </div>
 </header>
 
@@ -58,233 +60,157 @@ import ArrowButton from './ArrowButton.astro';
     position: fixed;
     inset: 0 0 auto 0;
     z-index: 50;
-    height: var(--header-h);
-    pointer-events: none;
-    transition: transform 0.5s var(--ease-expo);
+    height: 80px;
   }
-  .site-header > * {
-    pointer-events: auto;
-  }
-  .site-header__bg {
+  /* White bar after the hero: fades in on a pseudo-element (opacity only). */
+  .site-header::before {
+    content: '';
     position: absolute;
-    inset: 0 0 auto 0;
-    height: var(--header-h-compact);
-    background: rgba(255, 255, 255, 0.8);
-    -webkit-backdrop-filter: blur(14px) saturate(1.4);
-    backdrop-filter: blur(14px) saturate(1.4);
-    border-bottom: 1px solid var(--line);
+    inset: 0;
+    background: var(--c-header-scrolled-bg);
+    box-shadow: 0 5px 5px -4px rgba(0, 0, 0, 0.1);
     opacity: 0;
-    transition: opacity 0.35s var(--ease-out);
-    pointer-events: none;
+    transition: opacity 300ms ease;
   }
-  .site-header__inner {
+  .site-header.is-solid::before {
+    opacity: 1;
+  }
+  :global(html.menu-open) .site-header::before {
+    opacity: 0;
+  }
+
+  .site-header__bar {
     position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    height: var(--header-h);
-    transition: transform 0.45s var(--ease-expo);
+    height: 100%;
+    padding-inline: 40px;
   }
 
-  /* Scrolled: frosted bar, compact height (transform only, no layout). */
-  .site-header.is-scrolled .site-header__bg {
-    opacity: 1;
-  }
-  .site-header.is-scrolled .site-header__inner {
-    transform: translateY(calc((var(--header-h-compact) - var(--header-h)) / 2));
-  }
-  /* Hidden while scrolling down. */
-  .site-header.is-hidden {
-    transform: translateY(-100%);
-  }
-
-  .site-header__logo {
+  .logo {
     display: inline-flex;
-    border-radius: 10px;
+    align-items: center;
+    gap: 10px;
+    color: var(--c-nav-hover);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .logo__mark {
     flex: none;
   }
 
-  /* Desktop links with the sliding mint pill */
-  .site-header__nav {
-    display: none;
+  .site-nav {
     position: absolute;
     left: 50%;
-    transform: translateX(-50%);
+    top: 50%;
+    transform: translate(-50%, -50%);
   }
-  .nav-track {
-    position: relative;
-  }
-  .nav-track__indicator {
-    position: absolute;
-    inset: 0;
-    border-radius: 999px;
-    background: var(--mint);
-    clip-path: inset(0 100% 0 0 round 999px);
-    opacity: 0;
-    transition:
-      clip-path 0.55s var(--ease-expo),
-      opacity 0.3s var(--ease-out);
-  }
-  .nav-track__list {
-    position: relative;
+  .site-nav ul {
     display: flex;
-    gap: 2px;
   }
   .nav-link {
-    display: inline-flex;
-    align-items: center;
-    height: 38px;
-    padding-inline: 16px;
-    border-radius: 999px;
-    font-size: 15px;
-    font-weight: 500;
-    color: var(--ink);
-    transition: color 0.25s var(--ease-out);
+    display: block;
+    padding: 0 15px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 40px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--c-text);
+    transition: color 200ms ease;
   }
   .nav-link:hover {
-    color: var(--forest);
+    color: var(--c-nav-hover);
   }
   .nav-link[aria-current] {
-    color: var(--forest);
+    color: var(--c-nav-active);
+  }
+  .nav-link[aria-current]:hover {
+    color: var(--c-nav-hover);
   }
 
-  .site-header__actions {
+  .social {
     display: flex;
-    align-items: center;
-    gap: 10px;
+    gap: 6px;
   }
-  .status-pill {
-    display: none;
+  .social__link {
+    display: grid;
+    place-items: center;
+    width: 34px;
     height: 34px;
-    padding-inline: 14px;
-    font-size: 13px;
+    color: var(--c-text);
+    transition: color 200ms ease;
+  }
+  .social__link:hover {
+    color: var(--c-nav-hover);
   }
 
-  /* Menu button: two lines that morph into an X */
-  .menu-btn {
-    position: relative;
-    display: inline-grid;
+  /* Hamburger: three 3px bars, 7px apart. Opening slides the outer bars to
+     the centre, then rotates (bar-delay technique); closing reverses it. */
+  .burger {
+    display: none;
     place-items: center;
     width: 44px;
     height: 44px;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--white);
-    transition: background-color 0.3s var(--ease-out);
+    margin-right: -10px;
   }
-  .menu-btn__lines {
+  .burger__bars {
     position: relative;
-    width: 18px;
-    height: 10px;
+    display: block;
+    width: 26px;
+    height: 23px;
   }
-  .menu-btn__line {
+  .burger__bars span {
     position: absolute;
     left: 0;
     width: 100%;
-    height: 1.5px;
-    border-radius: 2px;
-    background: currentColor;
-    transition: transform 0.45s var(--ease-expo);
+    height: 3px;
+    background: var(--c-nav-hover);
+    transition:
+      translate 0.15s ease 0.15s,
+      rotate 0.15s ease 0s,
+      opacity 0s linear 0.15s;
   }
-  .menu-btn__line:first-child {
+  .burger__bars span:nth-child(1) {
     top: 0;
   }
-  .menu-btn__line:last-child {
-    bottom: 0;
+  .burger__bars span:nth-child(2) {
+    top: 10px;
   }
-  .menu-btn[aria-expanded='true'] {
-    background: var(--green);
-    color: var(--ink);
+  .burger__bars span:nth-child(3) {
+    top: 20px;
   }
-  .menu-btn[aria-expanded='true'] .menu-btn__line:first-child {
-    transform: translateY(4.25px) rotate(45deg);
-  }
-  .menu-btn[aria-expanded='true'] .menu-btn__line:last-child {
-    transform: translateY(-4.25px) rotate(-45deg);
-  }
-
-  /* Menu open: header sits on the dark overlay */
-  :global(html.menu-open) .site-header {
-    transform: none;
-  }
-  :global(html.menu-open) .site-header__bg {
-    opacity: 0;
-  }
-  :global(html.menu-open) .site-header :global(.wordmark) {
-    color: var(--white);
-  }
-  :global(html.menu-open) .site-header :global(.wordmark__suffix) {
-    color: var(--green);
-  }
-  /* The wrapper is animated by GSAP (intro), so the CSS fade lives on the inner button. */
-  .site-header__cta {
-    display: inline-flex;
-  }
-  .site-header__cta :global(.btn) {
+  .burger[aria-expanded='true'] .burger__bars span {
     transition:
-      opacity 0.3s var(--ease-out),
-      visibility 0.3s,
-      background-color 0.25s var(--ease-out);
+      translate 0.15s ease 0s,
+      rotate 0.15s ease 0.15s,
+      opacity 0s linear 0.15s;
   }
-  :global(html.menu-open) .site-header__cta :global(.btn) {
+  .burger[aria-expanded='true'] .burger__bars span:nth-child(1) {
+    translate: 0 10px;
+    rotate: 45deg;
+  }
+  .burger[aria-expanded='true'] .burger__bars span:nth-child(2) {
     opacity: 0;
-    visibility: hidden;
+  }
+  .burger[aria-expanded='true'] .burger__bars span:nth-child(3) {
+    translate: 0 -10px;
+    rotate: -45deg;
   }
 
-  @media (min-width: 1024px) {
-    .site-header__nav {
-      display: block;
+  @media (max-width: 1024px) {
+    .site-header__bar {
+      padding-inline: 20px;
     }
-    .status-pill {
-      display: inline-flex;
-    }
-    .menu-btn {
+    .site-nav,
+    .social {
       display: none;
     }
-  }
-  @media (max-width: 1023px) {
-    .site-header__actions {
-      gap: 8px;
-    }
-    .site-header__cta :global(.btn) {
-      height: 40px;
-      padding-inline: 14px 8px;
-      font-size: 13.5px;
-    }
-    .menu-btn {
-      width: 40px;
-      height: 40px;
-    }
-  }
-  /* Small phones: keep logo, CTA and menu button on one row without overflow. */
-  @media (max-width: 479px) {
-    .site-header__inner {
-      gap: 8px;
-    }
-    .site-header__logo :global(.wordmark) {
-      font-size: 17px;
-      gap: 8px;
-    }
-    .site-header__logo :global(.wordmark__mark) {
-      width: 26px;
-      height: 26px;
-    }
-    .site-header__cta :global(.btn) {
-      padding-inline: 14px;
-    }
-    .site-header__cta :global(.btn__icon) {
-      display: none;
-    }
-  }
-  @media (max-width: 419px) {
-    .site-header__logo :global(.wordmark__suffix) {
-      display: none;
-    }
-  }
-  @media (max-width: 1180px) and (min-width: 1024px) {
-    .status-pill {
-      display: none;
+    .burger {
+      display: grid;
     }
   }
 </style>
