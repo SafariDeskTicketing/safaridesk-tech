@@ -3,9 +3,12 @@
  * What we build: a scroll-driven stack of six rows.
  *  - grey and collapsed until the row's top crosses 70% of the viewport, then
  *    it turns dark (.is-active) and expands to show the description, examples,
- *    an Explore link and a desk prop cropped by the row's rounded edge
+ *    an Explore link and a photo on the right, blended into the black row
+ *    and cropped by the row's rounded edge (public/services, made by
+ *    scripts/service-images/process.py)
  *  - rows stay active on the way down and collapse again on the way up
- *  - phones: every row expanded (dark on scroll still applies), no props
+ *  - phones: every row expanded (dark on scroll still applies), the photo
+ *    sits full width under the text
  *  - reduced motion: every row expanded and dark, no animation
  *  - no JS: every row expanded (grey)
  * Behaviour in src/scripts/sections.ts.
@@ -17,16 +20,16 @@ import Icon from '../ui/Icon.astro';
 
 const s = site.services;
 
-/** How each prop sits in its row (px at 1440; bleeds off the right/bottom edge). */
-const propLayout: Record<string, { w: number; h: number; width: number; right: number; bottom: number; rotate?: number }> = {
-  laptop: { w: 1680, h: 1196, width: 430, right: -70, bottom: -120 },
-  phone: { w: 460, h: 690, width: 190, right: 70, bottom: -90, rotate: 12 },
-  keyboard: { w: 1430, h: 1064, width: 440, right: -90, bottom: -150 },
-  coffee: { w: 690, h: 920, width: 230, right: 60, bottom: -90 },
-  glasses: { w: 960, h: 360, width: 340, right: 30, bottom: -20 },
-  plant: { w: 1610, h: 1380, width: 400, right: -110, bottom: -170 },
-};
 const num = (i: number) => String(i + 1).padStart(2, '0');
+/** Exported sizes (2x the largest display width). */
+const imageSize: Record<string, [number, number]> = {
+  '01-websites': [1120, 769],
+  '02-software': [1120, 863],
+  '03-automation': [1120, 747],
+  '04-ai': [1120, 871],
+  '05-hosting': [1120, 908],
+  '06-support': [1120, 774],
+};
 ---
 
 <section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-s-section>
@@ -37,7 +40,6 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     <ol class="stack" role="list" data-stack>
       {
         s.items.map((item, i) => {
-          const p = propLayout[item.prop];
           return (
             <li class="srow" data-srow>
               <div class="srow__head">
@@ -61,20 +63,13 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
                     </span>
                   </a>
                 </div>
-              </div>
-              {p && (
-                <div
-                  class="srow__prop"
-                  aria-hidden="true"
-                  style={`--pw:${p.width}px;--pr:${p.right}px;--pb:${p.bottom}px;--prot:${p.rotate ?? 0}deg`}
-                  data-srow-prop
-                >
-                  <picture>
-                    <source srcset={`/hero/${item.prop}.webp`} type="image/webp" />
-                    <img src={`/hero/${item.prop}.png`} alt="" width={p.w} height={p.h} loading="lazy" decoding="async" />
+                <div class="srow__media" aria-hidden="true" data-srow-media>
+                  <picture data-srow-img>
+                    <source srcset={`/services/${item.image}.webp`} type="image/webp" />
+                    <img src={`/services/${item.image}.png`} alt="" width={imageSize[item.image][0]} height={imageSize[item.image][1]} loading="lazy" decoding="async" />
                   </picture>
                 </div>
-              )}
+              </div>
             </li>
           );
         })
@@ -95,7 +90,7 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
   }
   .srow {
     position: relative;
-    overflow: clip; /* the rounded edge crops the prop */
+    overflow: clip; /* the rounded edge crops the photo */
     padding: 28px 36px;
     border-radius: 18px;
     background: #ececec;
@@ -107,6 +102,8 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     }
   }
   .srow__head {
+    position: relative;
+    z-index: 1; /* title and number stay above the photo */
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -193,42 +190,42 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     transform: translateX(4px);
   }
 
-  /* Desk prop: bleeds off the right/bottom edge, slides in 40px when active. */
-  .srow__prop {
+  /* Photo: anchored right, about half the row, cropped by the rounded edge.
+     Its own black is the row's black (see process.py), so there's no box.
+     It never sits under the text: past the text column it moves right
+     (and gets cropped more) instead of the text column shrinking. */
+  .srow__media {
     position: absolute;
-    right: var(--pr);
-    bottom: var(--pb);
-    width: var(--pw);
+    top: 50%;
+    left: max(52%, 520px);
+    width: max(52%, 500px);
     pointer-events: none;
     opacity: 0;
-    transform: translateX(40px) rotate(var(--prot));
+    transform: translate(40px, -50%);
     transition:
-      opacity 0.7s var(--s-ease),
-      transform 0.7s var(--s-ease);
+      opacity 0.8s cubic-bezier(0.215, 0.61, 0.355, 1),
+      transform 0.8s cubic-bezier(0.215, 0.61, 0.355, 1); /* power3.out */
   }
-  .srow__prop img {
-    position: relative;
+  .srow__media img {
     display: block;
     width: 100%;
     height: auto;
   }
-  /* Soft spotlight so dark objects (the phone) still read on the black row. */
-  .srow__prop::before {
-    content: '';
-    position: absolute;
-    inset: -25%;
-    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05) 55%, transparent);
-  }
+  /* Phones: full width under the text, bleeding to the row's edges. */
   @media (max-width: 767.98px) {
-    .srow__prop {
-      display: none;
+    /* The body clips (for the open/close animation), so stretch it to the
+       row's edges or it would cut the photo's bleed into a hard edge. */
+    .srow__body {
+      margin: 0 -22px -22px;
+      padding: 0 22px 22px;
     }
-  }
-  @media (min-width: 768px) and (max-width: 1023.98px) {
-    .srow__prop {
-      width: calc(var(--pw) * 0.75);
-      right: calc(var(--pr) * 0.75);
-      bottom: calc(var(--pb) * 0.75);
+    .srow__media {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: calc(100% + 44px);
+      margin: 10px -22px -22px;
+      transform: translateX(40px);
     }
   }
 
@@ -240,7 +237,12 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     color: #fff;
   }
   .srow.is-active .srow__num {
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.85);
+    /* reads over the photo's bright bits without a box */
+    text-shadow:
+      0 0 4px #0b0b0b,
+      0 0 12px #0b0b0b,
+      0 0 24px #0b0b0b;
   }
   .srow.is-active .srow__text {
     color: rgba(255, 255, 255, 0.8);
@@ -256,9 +258,14 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
     background: #fff;
     color: #0b0b0b;
   }
-  .srow.is-active .srow__prop {
+  .srow.is-active .srow__media {
     opacity: 1;
-    transform: translateX(0) rotate(var(--prot));
+    transform: translate(0, -50%);
+  }
+  @media (max-width: 767.98px) {
+    .srow.is-active .srow__media {
+      transform: none;
+    }
   }
   .srow__explore:focus-visible {
     outline: 2px solid currentColor;

@@ -4,7 +4,8 @@
  *  - H2: word-by-word mask reveal (each word slides up out of its own clip),
  *    once, at 80% into view; the hero keeps its 3D flip
  *  - tagline: flips up 0.15s after its H2
- *  - What we build: rows darken and expand as they cross 70% of the viewport
+ *  - What we build: rows darken and expand as they cross 70% of the viewport;
+ *    each row's photo slides in 40px (CSS) and drifts ±12px with scroll
  *  - Selected work: the black panel scales 0.94 to 1 and its corners ease
  *    48 to 24 as it comes up; a "View" bubble follows the pointer on tiles
  *  - cards: dropped onto the desk (y -40, random ±3deg), 0.07s stagger, once
@@ -53,6 +54,15 @@ if (stack) {
     const state = new Map<HTMLElement, boolean>();
     const body = (r: HTMLElement) => r.querySelector<HTMLElement>('[data-srow-body]')!;
 
+    // Height of a row when open (works whether it is open or not right now).
+    // Phones keep every row open (the photo sits in the flow under the text).
+    const openHeight = (r: HTMLElement) => {
+      if (!desk.matches) return r.offsetHeight;
+      const b = body(r);
+      return r.offsetHeight - b.offsetHeight + (b.firstElementChild as HTMLElement).offsetHeight;
+    };
+    const gap = () => parseFloat(getComputedStyle(stack).rowGap) || 0;
+
     // The stack always reserves its fully expanded height, so rows opening
     // and closing never move anything below it (no layout jump, and the
     // ScrollTriggers further down keep their positions).
@@ -61,11 +71,7 @@ if (stack) {
         stack.style.minHeight = '';
         return;
       }
-      const gap = parseFloat(getComputedStyle(stack).rowGap) || 0;
-      const total = rows.reduce((t, r) => {
-        const b = body(r);
-        return t + r.offsetHeight - b.offsetHeight + (b.firstElementChild as HTMLElement).offsetHeight;
-      }, gap * (rows.length - 1));
+      const total = rows.reduce((t, r) => t + openHeight(r), gap() * (rows.length - 1));
       stack.style.minHeight = `${Math.ceil(total)}px`;
     };
 
@@ -76,10 +82,19 @@ if (stack) {
       if (!desk.matches) return;
       gsap.to(body(r), { height: on ? 'auto' : 0, duration: instant ? 0 : 0.7, ease: 'power3.out', overwrite: true });
     };
-    // A row is active once its top is above 70% of the viewport.
+    // A row is active once its top is above 70% of the viewport. Its top is
+    // taken from where it sits once every row above it is open (they are, if
+    // it is active), not from the live layout: after a jump (nav link, fast
+    // fling) the live layout still has the rows above collapsed and would
+    // open everything at once.
     const check = (instant = false) => {
       const line = window.innerHeight * 0.7;
-      rows.forEach((r) => set(r, r.getBoundingClientRect().top < line, instant));
+      const g = gap();
+      let top = stack.getBoundingClientRect().top;
+      rows.forEach((r) => {
+        set(r, top < line, instant);
+        top += openHeight(r) + g;
+      });
     };
     const layout = () => {
       rows.forEach((r) => {
@@ -105,6 +120,17 @@ if (stack) {
     });
     window.addEventListener('resize', () => reserveStack());
   }
+}
+
+/* ---------- What we build: photo parallax (±12px while the row is in view) ---------- */
+if (!reduced) {
+  document.querySelectorAll<HTMLElement>('[data-srow-img]').forEach((img) => {
+    gsap.fromTo(
+      img,
+      { y: 12 },
+      { y: -12, ease: 'none', scrollTrigger: { trigger: img.closest('[data-srow]'), start: 'top bottom', end: 'bottom top', scrub: true } },
+    );
+  });
 }
 
 /* ---------- Selected work: the panel rises ---------- */
