@@ -1,14 +1,19 @@
 ---
 import { site } from '../content/site';
+import { navLinks } from '../content/visible';
+
+// Off the home page, section links point back to it.
+const home = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const toHref = (h: string) => (home || !h.startsWith('#') ? h : `/${h}`);
 ---
 
 <div id="mobile-menu" class="mobile-menu" data-mobile-menu hidden>
   <nav aria-label="Mobile">
     <ul>
       {
-        site.nav.links.map((link) => (
+        navLinks.map((link) => (
           <li>
-            <a class="mobile-menu__link" href={link.href} data-menu-link>
+            <a class="mobile-menu__link" href={toHref(link.href)} data-menu-link>
               {link.label}
             </a>
           </li>

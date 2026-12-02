@@ -2,31 +2,26 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Statement from '../components/Statement.astro';
-import { site } from '../content/site';
+import Services from '../components/sections/Services.astro';
+import Results from '../components/sections/Results.astro';
+import Process from '../components/sections/Process.astro';
+import Why from '../components/sections/Why.astro';
+import Pricing from '../components/sections/Pricing.astro';
+import Clients from '../components/sections/Clients.astro';
+import Faq from '../components/sections/Faq.astro';
+import Contact from '../components/sections/Contact.astro';
+import { showResults, showClients } from '../content/visible';
 ---
 
 <Base>
   <Hero />
   <Statement />
-
-  <!-- Phase 2+: empty anchored stubs so every nav link works. -->
-  {
-    site.sections.map((section) => (
-      <section id={section.id} class="stub" aria-label={section.label} />
-    ))
-  }
+  <Services />
+  {showResults && <Results />}
+  <Process />
+  <Why />
+  <Pricing />
+  {showClients && <Clients />}
+  <Faq />
+  <Contact />
 </Base>
-
-<style>
-  .stub {
-    min-height: 80vh;
-    background: #fff;
-  }
-  .stub + .stub {
-    border-top: 1px solid rgba(0, 0, 0, 0.05);
-  }
-  /* The last section must be tall enough for its anchor to reach the top. */
-  .stub:last-of-type {
-    min-height: calc(100svh - 80px);
-  }
-</style>

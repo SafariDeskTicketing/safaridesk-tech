@@ -1,0 +1,135 @@
+---
+/**
+ * FAQ accordion: real <button aria-expanded> + region, one open at a time
+ * (src/scripts/sections.ts). Height animates with the grid-rows trick.
+ * Without JS every answer is visible. FAQPage JSON-LD from the same data.
+ */
+import { site } from '../../content/site';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+
+const s = site.faq;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: s.items.map((i) => ({
+    '@type': 'Question',
+    name: i.q,
+    acceptedAnswer: { '@type': 'Answer', text: i.a },
+  })),
+};
+---
+
+<section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-reveal-group>
+  <div class="s-container faq">
+    <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} align="center" />
+    <div class="faq__list" data-faq>
+      {
+        s.items.map((item, i) => (
+          <div class="faq__item s-card" data-reveal-card data-faq-item>
+            <h3 class="faq__q">
+              <button type="button" id={`faq-q-${i}`} aria-expanded="true" aria-controls={`faq-a-${i}`} data-faq-btn>
+                <span>{item.q}</span>
+                <span class="faq__chev">
+                  <Icon name="chevron-down" size={18} />
+                </span>
+              </button>
+            </h3>
+            <div class="faq__a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} data-faq-panel>
+              <div class="faq__a-inner">
+                <p>{item.a}</p>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <p class="faq__more" data-reveal>
+      <a href={s.more.href} data-track="cta" data-track-label="faq: still unsure">
+        {s.more.label} <span aria-hidden="true">→</span>
+      </a>
+    </p>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</section>
+
+<style>
+  .faq {
+    max-width: calc(768px + 48px);
+  }
+  .faq__list {
+    display: grid;
+    gap: 10px;
+  }
+  .faq__item {
+    border-radius: 16px;
+  }
+  .faq__q {
+    margin: 0;
+  }
+  .faq__q button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 20px;
+    text-align: left;
+    font: inherit;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--s-ink);
+    border-radius: 16px;
+  }
+  .faq__chev {
+    flex: none;
+    display: inline-flex;
+    color: var(--s-green);
+    transition: transform 300ms var(--s-ease);
+  }
+  .faq__q button[aria-expanded='true'] .faq__chev {
+    transform: rotate(180deg);
+  }
+  /* Height animation: grid rows 0fr <-> 1fr */
+  .faq__a {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 300ms var(--s-ease);
+  }
+  .faq__a[data-closed] {
+    grid-template-rows: 0fr;
+  }
+  .faq__a-inner {
+    overflow: hidden;
+    visibility: visible;
+    transition: visibility 0s 0s;
+  }
+  /* Closed answers leave the accessibility tree once the animation ends. */
+  .faq__a[data-closed] .faq__a-inner {
+    visibility: hidden;
+    transition: visibility 0s 300ms;
+  }
+  .faq__a p {
+    margin: 0;
+    padding: 0 20px 20px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--s-body);
+  }
+  .faq__more {
+    margin: 28px 0 0;
+    text-align: center;
+    font-size: 15px;
+  }
+  .faq__more a {
+    font-weight: 600;
+    color: var(--s-ink);
+    text-decoration: underline;
+    text-decoration-color: rgba(18, 161, 80, 0.5);
+    text-underline-offset: 4px;
+  }
+  .faq__more a:hover {
+    text-decoration-color: var(--s-green);
+  }
+</style>

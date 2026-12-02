@@ -4,11 +4,18 @@ import '../styles/global.css';
 import { site } from '../content/site';
 import Nav from '../components/Nav.astro';
 import MobileMenu from '../components/MobileMenu.astro';
+import Footer from '../components/Footer.astro';
 
-const { title = site.seo.title, description = site.seo.description } = Astro.props as {
+const {
+  title = site.seo.title,
+  description = site.seo.description,
+  noindex = false,
+} = Astro.props as {
   title?: string;
   description?: string;
+  noindex?: boolean;
 };
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 
 // Colours from site.ts become --c-* variables (e.g. heroBg -> --c-hero-bg).
@@ -19,8 +26,20 @@ const colorVars = Object.entries(site.colors)
 
 // Preload the three props that are on screen first (laptop is hidden below 480px).
 const preloads = site.props
-  .filter((p) => p.preload)
+  .filter((p) => isHome && p.preload)
   .map((p) => ({ href: `/hero/${p.name}.webp`, media: p.show[3] ? undefined : '(min-width: 480px)' }));
+
+// Organization schema. PLACEHOLDER: email and logo until Dev supplies them.
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: new URL('/', Astro.site).toString(),
+  email: site.nav.email,
+  logo: new URL('/favicon.svg', Astro.site).toString(),
+  address: { '@type': 'PostalAddress', addressLocality: 'Washington', addressRegion: 'DC', addressCountry: 'US' },
+  sameAs: [site.nav.linkedin],
+};
 ---
 
 <!doctype html>
@@ -39,6 +58,8 @@ const preloads = site.props
     <meta property="og:url" content={canonical} />
     <!-- Favicon placeholder until the logo file arrives -->
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
 
     {preloads.map((p) => <link rel="preload" as="image" type="image/webp" href={p.href} media={p.media} />)}
 
@@ -68,6 +89,7 @@ const preloads = site.props
 
     <Font cssVariable="--font-montserrat" preload />
     <Font cssVariable="--font-poppins" preload={[{ weight: 600 }]} />
+    <Font cssVariable="--font-instrument" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -76,11 +98,15 @@ const preloads = site.props
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <Footer />
     <script>
       import '../scripts/smooth-scroll';
+      import '../scripts/analytics';
       import '../scripts/nav';
       import '../scripts/hero';
       import '../scripts/statement';
+      import '../scripts/sections';
+      import '../scripts/contact';
     </script>
   </body>
 </html>

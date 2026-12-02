@@ -77,3 +77,25 @@ To swap one for a different image:
 - On page load, the hero fades in over 800ms. Three headlines flip in and out in 3D at the same spot and the last one stays. The tagline and button flip up, and the props fly in from off screen and rotate into place. Everything plays once.
 - On scroll, each layer moves by `scrollY × level / 100` (text +15, button +20, props −10 to −30). Levels are in `site.ts`.
 - With `prefers-reduced-motion` (or without JS), the hero renders straight in its final state: last headline, tagline, button and props in place, with no parallax.
+
+## Page sections
+
+After the hero: **What we do** (`#about`) · **Services** (`#services`) · **Results** (`#results`) · **How we work** (`#process`) · **Why us** (`#why`) · **Ways to work with us** (`#pricing`) · **Clients** (`#clients`) · **FAQ** (`#faq`) · **Contact** (`#contact`) · footer. Copy for all of them lives in `src/content/site.ts`; the components are in `src/components/sections/`. Shared tokens are in `src/styles/sections.css`.
+
+**Results and Clients are hidden in production** until at least one item has `published: true` (a real client, real numbers, and permission to show them). In `npm run dev` they appear with a red PLACEHOLDER badge. The nav's "Our Work" link follows them: it points to Results, falls back to Clients, and is left out while neither ships.
+
+## Environment variables
+
+Copy `.env.example` to `.env`:
+
+| Variable | Used for |
+| --- | --- |
+| `PUBLIC_FORM_ENDPOINT` | Formspree endpoint for the contact form. While empty, the form says it isn't connected yet. |
+| `PUBLIC_BOOKING_URL` | Calendly or Cal.com page embedded after the form is sent. While empty, a "booking link coming soon" note shows instead. |
+| `SITE_URL` | Production domain, used for canonical URLs, Open Graph and JSON-LD. |
+
+Analytics: `src/scripts/analytics.ts` sends CTA clicks (`cta_click`) and form submits (`form_submit`) to Plausible or Umami once either script is added to the page. Until then, it does nothing.
+
+## Placeholders to replace before launch
+
+Search `site.ts` for `PLACEHOLDER` and `CONFIRM`. These are the email and LinkedIn URL, the open-source platform list, the FAQ timelines, all results and clients, and the logo. The legal pages are in `src/pages/privacy.astro` and `src/pages/terms.astro`.
