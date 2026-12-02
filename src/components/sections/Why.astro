@@ -1,0 +1,255 @@
+---
+/**
+ * Why SafariDesk: four value blocks + comparison table. The table is a real
+ * <table> from 768px; below that the same rows render as stacked cards
+ * (only one of the two is ever displayed, so screen readers read it once).
+ */
+import { site } from '../../content/site';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+
+const s = site.why;
+const cols = s.table.columns;
+const ours = cols.length - 1;
+---
+
+<section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-reveal-group>
+  <div class="s-container">
+    <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} />
+
+    <ul class="why-values" role="list">
+      {
+        s.values.map((v) => (
+          <li class="why-value" data-reveal-card>
+            <span class="why-value__icon">
+              <Icon name={v.icon} size={20} />
+            </span>
+            <h3 class="why-value__title">{v.title}</h3>
+            <p class="why-value__text">{v.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <!-- Desktop/tablet: table -->
+    <div class="cmp" data-reveal-card>
+      <table class="cmp__table">
+        <caption class="sr-only">How SafariDesk Tech compares with hiring in-house or a freelancer</caption>
+        <thead>
+          <tr>
+            <td class="cmp__corner"></td>
+            {cols.map((c, i) => <th scope="col" class:list={['cmp__th', i === ours && 'cmp__th--ours']}>{c}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            s.table.rows.map((row) => (
+              <tr class="cmp__row" data-cmp-row>
+                <th scope="row" class="cmp__label">{row.label}</th>
+                {row.cells.map((cell, i) => (
+                  <td class:list={['cmp__cell', i === ours && 'cmp__cell--ours']}>
+                    {i === ours && (
+                      <span class="cmp__check">
+                        <Icon name="check" size={16} stroke-width={2.25} />
+                      </span>
+                    )}
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Phones: one card per row -->
+    <ul class="cmp-cards" role="list">
+      {
+        s.table.rows.map((row) => (
+          <li class="cmp-card" data-cmp-row>
+            <h3 class="cmp-card__title">{row.label}</h3>
+            <dl class="cmp-card__list">
+              {row.cells.map((cell, i) => (
+                <div class:list={['cmp-card__line', i === ours && 'cmp-card__line--ours']}>
+                  <dt>{cols[i]}</dt>
+                  <dd>
+                    {i === ours && (
+                      <span class="cmp__check">
+                        <Icon name="check" size={15} stroke-width={2.25} />
+                      </span>
+                    )}
+                    {cell}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .why-values {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px 24px;
+    margin: 0 0 64px;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) {
+    .why-values {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .why-values {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .why-value {
+    padding-top: 20px;
+    border-top: 1px solid var(--s-border);
+  }
+  .why-value__icon {
+    display: inline-flex;
+    margin-bottom: 14px;
+    color: var(--s-green);
+  }
+  .why-value__title {
+    margin: 0 0 6px;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .why-value__text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--s-body);
+  }
+
+  /* Table */
+  .cmp {
+    display: none;
+    border: 1px solid var(--s-border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .cmp__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .cmp__table thead tr {
+    background: var(--s-dark);
+    color: #fff;
+  }
+  .cmp__corner,
+  .cmp__th {
+    padding: 18px 20px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .cmp__th--ours {
+    background: var(--s-green);
+    color: #fff;
+  }
+  .cmp__row:nth-child(odd) {
+    background: #fff;
+  }
+  .cmp__row:nth-child(even) {
+    background: rgba(21, 21, 21, 0.03);
+  }
+  .cmp__label {
+    width: 22%;
+    padding: 18px 20px;
+    text-align: left;
+    font-weight: 500;
+    color: var(--s-ink);
+  }
+  .cmp__cell {
+    padding: 18px 20px;
+    color: var(--s-body);
+    vertical-align: top;
+  }
+  .cmp__cell--ours {
+    background: rgba(18, 161, 80, 0.07);
+    color: var(--s-ink);
+    font-weight: 500;
+  }
+  .cmp__check {
+    display: inline-flex;
+    vertical-align: -3px;
+    margin-right: 8px;
+    color: var(--s-green);
+  }
+
+  /* Phone cards */
+  .cmp-cards {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cmp-card {
+    padding: 20px;
+    border: 1px solid var(--s-border);
+    border-radius: 16px;
+    background: #fff;
+  }
+  .cmp-card__title {
+    margin: 0 0 12px;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .cmp-card__list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+  }
+  .cmp-card__line {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(21, 21, 21, 0.03);
+  }
+  .cmp-card__line dt {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--s-label);
+  }
+  .cmp-card__line dd {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--s-body);
+  }
+  .cmp-card__line--ours {
+    background: rgba(18, 161, 80, 0.07);
+    box-shadow: inset 0 0 0 1px rgba(18, 161, 80, 0.3);
+  }
+  .cmp-card__line--ours dt {
+    color: var(--s-green);
+    font-weight: 600;
+  }
+  .cmp-card__line--ours dd {
+    color: var(--s-ink);
+    font-weight: 500;
+  }
+  @media (min-width: 768px) {
+    .cmp {
+      display: block;
+    }
+    .cmp-cards {
+      display: none;
+    }
+  }
+</style>
