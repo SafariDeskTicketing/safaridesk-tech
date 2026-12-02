@@ -1,95 +1,165 @@
 /**
- * All site copy lives here. Edit text in this file; components read from it.
- * Voice: plain English, short sentences, outcome-first, no hype.
- * Never add invented clients, stats or testimonials.
+ * Everything editable lives here: copy, colours, image paths, timings and
+ * hero layer geometry. Components and scripts only read from this file.
+ *
+ * Hero geometry follows a 4-level responsive grid (like the reference):
+ *   level 0: width >= 1024   grid 1240 x 868
+ *   level 1: 778 – 1023      grid 1024 x 768
+ *   level 2: 480 – 777       grid  778 x 960
+ *   level 3: < 480           grid  480 x 720
+ * Every size/offset below is in grid pixels and is multiplied by
+ *   u = min(1, viewportWidth / gridWidth, viewportHeight / gridHeight)
+ * Arrays of four values are per level: [L0, L1, L2, L3].
  */
 
-export type Link = { label: string; href: string };
-
-export type HeroPhrase = {
-  text: string;
-  /** Any CSS colour. Use the tokens from src/styles/tokens.css. */
-  color: string;
-};
+type Quad = [number, number, number, number];
 
 export const site = {
   name: 'SafaDesk Tech',
-  shortName: 'SafaDesk',
-  location: 'Washington, D.C.',
 
   seo: {
     title: 'SafaDesk Tech | Outsourced Software Development for Small Businesses',
     description:
       'Your software team without hiring in-house. Websites, custom software, workflow automation and AI for small and mid-sized businesses. Book a free call.',
-    /** Placeholder until the real social image is designed (1200 × 630). */
-    ogImage: '/og-image.png',
-    ogImageAlt: 'SafaDesk Tech: your software team, without hiring in-house.',
   },
 
-  /** Primary call to action, used across the site. */
-  cta: { label: 'Book a free call', href: '#contact' },
+  colors: {
+    heroBg: '#F9F9F9',
+    text: '#333333',
+    navHover: '#151515',
+    /** Active nav link. The reference fades it to 50% grey; this is the
+     *  lightest grey that still passes AA (4.5:1) on #F9F9F9 and white. */
+    navActive: '#707070',
+    blue: '#007AFF',
+    green: '#17C964', // brand green (headline C)
+    greenHover: '#2BD97A',
+    /** Button fill. White on #17C964 is 2.2:1 and on #12A150 is 3.4:1, both
+     *  below AA for 14px text. These two pass AA with white text. */
+    buttonBg: '#0B7A3B', // 5.4:1 with white
+    buttonHover: '#0D8540', // lighter on hover, 4.7:1 with white
+    headerScrolledBg: '#FFFFFF',
+  },
 
   nav: {
     links: [
+      { label: 'Home', href: '#top' },
       { label: 'Services', href: '#services' },
-      { label: 'Work', href: '#work' },
+      { label: 'Our Work', href: '#work' },
       { label: 'Process', href: '#process' },
-      { label: 'Pricing', href: '#pricing' },
-      { label: 'FAQ', href: '#faq' },
+      { label: 'Contact', href: '#contact' },
     ],
-    status: 'Taking new projects',
-    menuLabel: 'Menu',
+    // TODO: replace with the real profile and inbox before launch.
+    linkedin: 'https://www.linkedin.com/',
+    email: 'hello@example.com',
   },
 
   hero: {
-    /** Small letter-spaced line in the pill above the headline. */
-    tagline: {
-      place: 'Washington, D.C.',
-      line: 'Software for small & mid-sized businesses',
-    },
-    /** Big cycling display headline. Decorative (aria-hidden); the H1 carries the meaning. */
-    phrases: [
-      { text: 'BRING US THE PROJECT.', color: 'var(--ink)' },
-      // --green-hover (not --green) so the text passes AA contrast for large type on --bg.
-      { text: "WE'LL BUILD IT.", color: 'var(--green-hover)' },
-      { text: 'SAFADESK TECH.', color: 'var(--forest)' },
+    /** Visually hidden H1 text (the animated words are aria-hidden). */
+    h1: 'SafaDesk Tech: your software team, without hiring in-house.',
+    headlines: [
+      { text: 'YOUR TECH TEAM.', color: 'var(--c-text)' },
+      { text: 'BUILT ON DEMAND.', color: 'var(--c-blue)' },
+      { text: 'SAFADESK TECH.', color: 'var(--c-green)' },
     ],
-    /** Seconds each phrase stays on screen. */
-    cycleSeconds: 3.2,
-    h1: {
-      before: 'Your software team, without hiring ',
-      emphasis: 'in-house',
-      after: '.',
+    tagline: 'DESIGN · BUILD · SUPPORT',
+    button: { label: 'BOOK A FREE CALL', href: '#contact' },
+    scrollCue: { label: 'Scroll to services', href: '#services' },
+  },
+
+  /** Responsive grid (see top of file). */
+  grid: {
+    breakpoints: [1024, 778, 480], // level boundaries (min widths for L0, L1, L2)
+    widths: [1240, 1024, 778, 480] as Quad,
+    heights: [868, 768, 960, 720] as Quad,
+  },
+
+  /** Text layer typography, in grid px per level. */
+  type: {
+    headline: {
+      size: [125, 100, 80, 47] as Quad,
+      lineHeight: [125, 100, 80, 50] as Quad,
+      letterSpacing: [-5, -4, -2, -1] as Quad,
+      /** Headlines never wrap: keep each phrase short enough to fit one line
+       *  (at level 3 the longest phrase is ~420 of the 480 grid px). */
+      y: [-80, -70, -80, -80] as Quad,
     },
-    subhead:
-      'Websites, custom software, workflow automation and AI. You bring the project; we build it, launch it and support it.',
-    primaryCta: { label: 'Book a free call', href: '#contact' },
-    secondaryCta: { label: 'See what we do', href: '#services' },
-    trust: ['No full-time salary', 'Clear quotes', 'Support after launch'],
-    scrollCue: 'Scroll',
+    tagline: {
+      size: [20, 20, 20, 17] as Quad,
+      lineHeight: [30, 30, 30, 30] as Quad,
+      letterSpacing: [5, 5, 5, 2] as Quad,
+      y: [15, 10, -10, -25] as Quad,
+    },
+    button: {
+      size: 14,
+      letterSpacing: 2,
+      padY: [15, 15, 10, 10] as Quad,
+      padX: [40, 40, 30, 30] as Quad,
+      y: [80, 75, 55, 35] as Quad,
+    },
   },
 
-  /** Text inside the decorative cards around the hero. */
-  heroProps: {
-    browserUrl: 'yourbusiness.com',
-    codeFile: 'automate.ts',
-    workflow: ['Lead', 'Reply', 'Booked'],
-    chatName: 'Assistant',
-    chatStatus: 'online',
-    chatMessage: 'Hi! Want to book an estimate?',
-    deploy: { label: 'deploy', status: 'live' },
+  /**
+   * Hero image props. Files live in /public/hero/ as <name>.webp + <name>.png.
+   * anchor: which slide corner xo/yo are measured from. x/y offsets move
+   * inward from that corner (for right/bottom anchors, positive = inward).
+   * from: where the prop starts ('left' | 'right' | 'bottom' = fully off that edge).
+   * rotate: [start, end] in degrees. start/duration in ms. show: per level.
+   * parallax: scroll parallax level (% of scroll distance; negative = moves up faster).
+   */
+  props: [
+    { name: 'mouse', w: 248, h: 394, anchor: 'top-left', xo: [-15, -101, -140, -229], yo: [6, -20, 34, -38], from: 'left', fromY: 0, rotate: [-90, 53], start: 500, duration: 2500, show: [true, true, true, true], parallax: -10, preload: true },
+    { name: 'plant', w: 700, h: 600, anchor: 'top-right', xo: [-92, -172, -150, -115], yo: [-149, -168, -158, 273], from: 'right', fromY: -500, rotate: [90, 0], start: 500, duration: 2500, show: [true, true, true, true], parallax: -15, preload: true },
+    { name: 'notebook', w: 900, h: 1000, anchor: 'bottom-left', xo: [-372, -372, -540, -638], yo: [-484, -484, -520, -522], from: 'left', fromY: 0, rotate: [45, 0], start: 650, duration: 2500, show: [true, true, true, false], parallax: -20, preload: false },
+    { name: 'laptop', w: 730, h: 520, anchor: 'bottom-right', xo: [-364, -383, -479, -553], yo: [-155, -174, -180, -202], from: 'right', fromY: 0, rotate: [-65, 0], start: 700, duration: 1500, show: [true, true, true, false], parallax: -15, preload: true },
+    { name: 'stylus', w: 300, h: 500, anchor: 'bottom-right', xo: [222, 222, 105, 8], yo: [8, 8, -17, -10], from: 'right', fromY: 0, rotate: [90, 0], start: 500, duration: 1500, show: [true, true, true, false], parallax: -25, preload: false },
+    { name: 'highlighter', w: 200, h: 300, anchor: 'bottom-left', xo: [134, 134, -2, -57], yo: [67, 67, 50, 6], from: 'bottom', fromY: 0, rotate: [90, 0], start: 1050, duration: 1500, show: [true, true, true, false], parallax: -30, preload: false },
+    { name: 'coffee', w: 300, h: 400, anchor: 'bottom-left', xo: [181, 181, 30, -39], yo: [-170, -170, -190, -212], from: 'bottom', fromY: 0, rotate: [-90, 0], start: 1250, duration: 1500, show: [true, true, false, false], parallax: -25, preload: false },
+    { name: 'clip-1', w: 50, h: 100, anchor: 'bottom-left', xo: [393, 393, 201, 81], yo: [218, 218, 183, 191], from: 'bottom', fromY: 0, rotate: [-90, 0], start: 500, duration: 1500, show: [true, true, true, false], parallax: -30, preload: false },
+    { name: 'clip-2', w: 50, h: 100, anchor: 'bottom-left', xo: [346, 346, 165, 36], yo: [255, 255, 237, 231], from: 'bottom', fromY: 0, rotate: [90, 310], start: 550, duration: 2000, show: [true, true, true, false], parallax: -25, preload: false },
+  ] as const satisfies readonly HeroProp[],
+
+  /** Hero timeline (ms from page start). Eases are GSAP names. */
+  timing: {
+    stageFade: { duration: 800 },
+    headlineIn: { from: { y: -50, scale: 2, rotationX: -45 }, duration: 1500, ease: 'power4.out' },
+    headlineOut: { to: { y: 30, scale: 0.8, rotationX: 45 }, duration: 600, ease: 'power2.inOut' },
+    /** Each headline: [in start, out start | null = stays]. */
+    headlines: [
+      [510, 2650],
+      [2940, 5100],
+      [5390, null],
+    ] as [number, number | null][],
+    tagline: { from: { y: 50, scale: 2, rotationX: 45 }, start: 600, duration: 1500, ease: 'power4.out' },
+    button: { from: { y: 100, rotationX: 90 }, start: 700, duration: 1500, ease: 'power4.out' },
+    propEase: 'power4.out',
+    perspective: 600,
+    /** Scroll parallax levels for the text layers. */
+    parallax: { text: 15, button: 20 },
   },
 
-  /** Page sections. Ids are the nav anchors. Phase 1 renders them as stubs. */
   sections: [
     { id: 'services', label: 'Services' },
-    { id: 'work', label: 'Work' },
+    { id: 'work', label: 'Our work' },
     { id: 'process', label: 'Process' },
     { id: 'pricing', label: 'Pricing' },
     { id: 'faq', label: 'FAQ' },
     { id: 'contact', label: 'Contact' },
   ],
-  sectionStubNote: 'This section is coming in the next phase.',
-} as const;
+};
 
-export type Site = typeof site;
+export type HeroProp = {
+  name: string;
+  w: number;
+  h: number;
+  anchor: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+  xo: readonly number[];
+  yo: readonly number[];
+  from: 'left' | 'right' | 'bottom';
+  fromY: number;
+  rotate: readonly [number, number];
+  start: number;
+  duration: number;
+  show: readonly boolean[];
+  parallax: number;
+  preload: boolean;
+};
