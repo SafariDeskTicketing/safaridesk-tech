@@ -1,13 +1,13 @@
 /**
- * What actually ships. "Selected work" and the client logos only appear in
- * production once at least one item is published (real client, real numbers,
- * permission). In dev every item shows so the layout can be judged.
+ * What actually ships. "Selected work" always shows. The client logos only
+ * appear in production once a logo is published; in dev every logo shows.
  */
 import { site } from './site';
 
 export const isDev = import.meta.env.DEV;
 
-export const workItems = site.work.items.filter((i) => isDev || i.published);
+/** Selected work always ships, every item (owner's call). */
+export const workItems = site.work.items;
 export const showWork = workItems.length > 0;
 
 export const clientLogos = site.clients.logos.filter((l) => isDev || l.published);

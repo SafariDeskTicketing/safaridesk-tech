@@ -51,8 +51,8 @@ export const site = {
     links: [
       { label: 'Home', href: '#top' },
       { label: 'Services', href: '#services' },
-      // Dropped in production while "Selected work" has no published project
-      // (see src/content/visible.ts).
+      // Selected work is always shown
+      // (src/content/visible.ts).
       { label: 'Our Work', href: '#work' },
       { label: 'Process', href: '#process' },
       { label: 'Contact', href: '#contact' },
@@ -188,8 +188,8 @@ export const site = {
     ],
   },
 
-  /** Selected work (#work): black panel of project tiles. Not rendered in
-   *  production until at least one project is published (real client, real
+  /** Selected work (#work): black panel of project tiles. Always rendered.
+   *  Swap the placeholders for real projects (real client, real
    *  numbers, permission). Captions lead with the result. Never publish
    *  invented numbers. */
   work: {
