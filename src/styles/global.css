@@ -1,0 +1,75 @@
+@import 'tailwindcss';
+@import './sections.css';
+
+/*
+ * Colours come from src/content/site.ts and are set as --c-* variables on
+ * <html> by Base.astro. Only layout-level defaults live here.
+ */
+@theme inline {
+  --font-display: var(--font-montserrat);
+  --font-sans: var(--font-poppins);
+}
+
+@layer base {
+  html {
+    background: var(--c-hero-bg);
+    color: var(--c-text);
+    font-family: var(--font-poppins);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    /* Anchor links land below the 80px header. */
+    scroll-padding-top: 80px;
+    scroll-behavior: smooth;
+  }
+  /* With Lenis running, it does the smoothing and the 80px offset itself
+     (scrollTo subtracts scroll-padding, which would double the offset). */
+  html.lenis {
+    scroll-padding-top: 0;
+    scroll-behavior: auto;
+  }
+  body {
+    overflow-x: clip;
+  }
+  :focus-visible {
+    outline: 2px solid var(--c-nav-hover);
+    outline-offset: 3px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+  html.scroll-locked,
+  html.scroll-locked body {
+    overflow: hidden;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 50px;
+    background: var(--c-nav-hover);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    transform: translateY(-160%);
+  }
+  .skip-link:focus-visible {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.001ms !important;
+  }
+}

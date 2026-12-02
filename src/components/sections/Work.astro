@@ -1,0 +1,183 @@
+---
+/**
+ * Selected work (#work): a black panel that rises over the light page
+ * (scale 0.94 to 1, corner radius 48 to 24, scrubbed) with project tiles in
+ * two staggered columns. Each caption leads with the result. Only rendered
+ * when a project is published (see visible.ts); in dev, unpublished items
+ * show as grey tiles. Behaviour in src/scripts/sections.ts.
+ */
+import { site } from '../../content/site';
+import { workItems } from '../../content/visible';
+import SplitHeading from '../ui/SplitHeading.astro';
+
+const s = site.work;
+// Two columns: 1st, 3rd... on the left; 2nd, 4th... on the right (sits lower).
+const cols = [workItems.filter((_, i) => i % 2 === 0), workItems.filter((_, i) => i % 2 === 1)];
+---
+
+<section id={s.id} class="work" aria-labelledby={`${s.id}-title`} data-work>
+  <div class="work__panel" data-work-panel>
+    <div class="work__inner">
+      <SplitHeading id={`${s.id}-title`} class="work__title" title={s.title} />
+      <div class="work__cols">
+        {
+          cols.map((col, c) => (
+            <ul class:list={['work__col', c === 1 && 'work__col--low']} role="list">
+              {col.map((item) => {
+                const Tag = item.href ? 'a' : 'div';
+                return (
+                  <li>
+                    <Tag class="tile" href={item.href || undefined} data-work-tile>
+                      <div class="tile__frame">
+                        {item.image ? (
+                          <img class="tile__img" src={item.image} alt={item.alt} loading="lazy" decoding="async" width="1000" height="1250" />
+                        ) : (
+                          <div class="tile__img tile__img--empty" aria-hidden="true" />
+                        )}
+                      </div>
+                      <p class="tile__caption">{item.caption}</p>
+                    </Tag>
+                  </li>
+                );
+              })}
+            </ul>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+  <div class="work__cursor" aria-hidden="true" data-work-cursor>View</div>
+</section>
+
+<style>
+  .work {
+    position: relative;
+    background: var(--s-bg);
+  }
+  .work__panel {
+    background: #0b0b0b;
+    border-radius: 48px 48px 0 0;
+    transform-origin: 50% 0;
+    color: #fff;
+  }
+  @media (max-width: 767.98px) {
+    .work__panel {
+      border-radius: 28px 28px 0 0;
+    }
+  }
+  .work__inner {
+    max-width: 1240px;
+    margin-inline: auto;
+    padding: 90px 24px 110px;
+  }
+  @media (min-width: 768px) {
+    .work__inner {
+      padding-block: 120px 160px;
+    }
+  }
+  /* Rendered by SplitHeading, so reach it with :global. */
+  .work__inner :global(.work__title) {
+    margin: 0 0 56px;
+    font-family: var(--font-montserrat);
+    font-weight: 800;
+    font-size: clamp(32px, 4.2vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+    color: #fff;
+  }
+  @media (min-width: 768px) {
+    .work__inner :global(.work__title) {
+      margin-bottom: 72px;
+    }
+  }
+  .work__cols {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    max-width: 1100px;
+  }
+  @media (min-width: 768px) {
+    .work__cols {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+  .work__col {
+    display: grid;
+    gap: 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) {
+    .work__col {
+      gap: 56px;
+    }
+    .work__col--low {
+      padding-top: 140px;
+    }
+  }
+  .tile {
+    display: block;
+    color: inherit;
+  }
+  .tile__frame {
+    overflow: clip;
+    border-radius: 18px;
+    aspect-ratio: 4 / 5;
+  }
+  .tile__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--s-ease);
+  }
+  .tile__img--empty {
+    background: #2a2a2a;
+  }
+  .tile:hover .tile__img {
+    transform: scale(1.04);
+  }
+  .tile__caption {
+    margin: 18px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #fff;
+  }
+
+  /* "View" bubble that follows the pointer over a tile (fine pointers only). */
+  .work__cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    margin: -44px 0 0 -44px;
+    border-radius: 50%;
+    background: #fff;
+    color: #0b0b0b;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    pointer-events: none;
+    opacity: 0;
+    scale: 0.3;
+    transition:
+      opacity 0.3s var(--s-ease),
+      scale 0.3s var(--s-ease);
+  }
+  .work__cursor.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+  @media (hover: none), (pointer: coarse) {
+    .work__cursor {
+      display: none;
+    }
+  }
+</style>

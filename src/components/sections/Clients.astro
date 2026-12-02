@@ -1,0 +1,94 @@
+---
+/**
+ * "Trusted by" logo rows: one centred line, then logos in rows of 4 (2 on
+ * phones), greyscale at 55% until hovered. Only rendered when a logo is
+ * published (see visible.ts); in dev, unpublished names stand in as grey
+ * wordmarks so the rows can be judged.
+ */
+import { site } from '../../content/site';
+import { clientLogos } from '../../content/visible';
+import SplitHeading from '../ui/SplitHeading.astro';
+
+const s = site.clients;
+---
+
+<section id={s.id} class="s-section clients" aria-labelledby={`${s.id}-title`} data-s-section>
+  <div class="s-container clients__container">
+    <SplitHeading id={`${s.id}-title`} class="clients__line" text={s.line} />
+    <ul class="logos" role="list">
+      {
+        clientLogos.map((l) => (
+          <li class="logos__item" data-s-card>
+            {l.src ? (
+              <img src={l.src} alt={l.name} loading="lazy" decoding="async" />
+            ) : (
+              <span class="logos__stand-in">{l.name}</span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .clients__container {
+    padding-block: 72px;
+  }
+  @media (min-width: 768px) {
+    .clients__container {
+      padding-block: 100px 120px;
+    }
+  }
+  /* Rendered by SplitHeading, so reach it with :global. */
+  .clients__container :global(.clients__line) {
+    margin: 0 0 56px;
+    text-align: center;
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--s-ink);
+  }
+  .logos {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 48px 32px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) {
+    .logos {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 60px;
+    }
+  }
+  .logos__item {
+    display: grid;
+    place-items: center;
+    min-height: 32px;
+    filter: grayscale(1);
+    opacity: 0.55;
+    transition:
+      filter 300ms ease,
+      opacity 300ms ease;
+  }
+  .logos__item:hover {
+    filter: none;
+    opacity: 1;
+  }
+  .logos__item img {
+    display: block;
+    max-height: 32px;
+    width: auto;
+    max-width: 100%;
+  }
+  .logos__stand-in {
+    font-family: var(--font-montserrat);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.03em;
+    color: var(--s-ink);
+  }
+</style>

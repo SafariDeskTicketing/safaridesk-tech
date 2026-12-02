@@ -1,0 +1,149 @@
+---
+/**
+ * How it works. A pencil lies on the progress track; as you scroll it travels
+ * left → right and the green line draws behind its tip (fully reversible).
+ * >= 1024px: the section pins and each step lights as the line reaches it.
+ * Below 1024px: no pin; the pencil follows the section's scroll and the steps
+ * drop in normally. Reduced motion: line full, pencil at the end, all lit.
+ * Motion in src/scripts/sections.ts.
+ */
+import { site } from '../../content/site';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+
+const s = site.process;
+---
+
+<section id={s.id} class="s-section proc" aria-labelledby={`${s.id}-title`} data-s-section data-process>
+  <div class="s-container proc__inner">
+    <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} tagline={s.tagline} />
+    <div class="proc__track" aria-hidden="true" data-process-track>
+      <span class="proc__fill" data-process-fill></span>
+      <span class="proc__pencil" data-process-pencil>
+        <picture>
+          <source srcset="/hero/pencil.webp" type="image/webp" />
+          <img src="/hero/pencil.png" width="520" height="80" alt="" loading="lazy" decoding="async" />
+        </picture>
+      </span>
+    </div>
+    <ol class="proc__grid">
+      {
+        s.steps.map((step, i) => (
+          <li class="s-paper proc__step" data-process-step>
+            <div class="proc__top">
+              <span class="proc__num">{String(i + 1).padStart(2, '0')}</span>
+              <span class="s-icon">
+                <Icon name={step.icon} size={22} stroke-width={1.5} />
+              </span>
+            </div>
+            <h3 class="s-item-title">{step.title}</h3>
+            <p class="s-body">{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .proc__track {
+    --pencil-w: 150px;
+    position: relative;
+    height: 2px;
+    margin: 0 0 48px;
+    background: rgba(51, 51, 51, 0.12);
+  }
+  @media (min-width: 768px) {
+    .proc__track {
+      --pencil-w: 240px;
+      margin-bottom: 56px;
+    }
+  }
+  .proc__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--s-green);
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  /* The pencil's tip sits at 97.3% of the image width; the script moves it
+     so the tip is always at the end of the green line. */
+  .proc__pencil {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: var(--pencil-w);
+    height: calc(var(--pencil-w) * 80 / 520);
+    margin-top: calc(var(--pencil-w) * -40 / 520);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .proc__pencil img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .proc__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) {
+    .proc__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .proc__grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    /* Pinned: fill the viewport so the steps sit in view while they light. */
+    .proc {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+    .proc__inner {
+      width: 100%;
+    }
+  }
+  .proc__step {
+    padding: 28px 26px;
+    transition:
+      opacity 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+  .proc__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 26px;
+  }
+  .proc__num {
+    font-family: var(--font-montserrat);
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    color: var(--s-ink);
+    transition: color 0.35s ease;
+  }
+  .proc__step :global(:is(.s-item-title, .s-body, .s-icon)) {
+    transition: color 0.35s ease;
+  }
+  /* While pinned (class set by script): unlit until the line reaches a step. */
+  :global(.proc.is-pinned) .proc__step:not(.is-lit) {
+    opacity: 0.35;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+  }
+  :global(.proc.is-pinned) .proc__step:not(.is-lit) :global(:is(.s-item-title, .s-body, .s-icon)),
+  :global(.proc.is-pinned) .proc__step:not(.is-lit) .proc__num {
+    color: rgba(51, 51, 51, 0.22);
+  }
+  :global(.proc.is-pinned) .proc__step.is-lit .proc__num {
+    color: var(--s-green);
+  }
+</style>

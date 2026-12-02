@@ -1,0 +1,60 @@
+---
+/** Lucide icons by name (the names used in site.ts). Decorative: aria-hidden. */
+import Monitor from '@lucide/astro/icons/monitor';
+import CodeXml from '@lucide/astro/icons/code-xml';
+import Workflow from '@lucide/astro/icons/workflow';
+import Bot from '@lucide/astro/icons/bot';
+import Server from '@lucide/astro/icons/server';
+import LifeBuoy from '@lucide/astro/icons/life-buoy';
+import MessageSquare from '@lucide/astro/icons/message-square';
+import ClipboardList from '@lucide/astro/icons/clipboard-list';
+import Hammer from '@lucide/astro/icons/hammer';
+import Rocket from '@lucide/astro/icons/rocket';
+import PiggyBank from '@lucide/astro/icons/piggy-bank';
+import Users from '@lucide/astro/icons/users';
+import TrendingUp from '@lucide/astro/icons/trending-up';
+import ShieldCheck from '@lucide/astro/icons/shield-check';
+import Check from '@lucide/astro/icons/check';
+import CircleCheck from '@lucide/astro/icons/circle-check';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import Mail from '@lucide/astro/icons/mail';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Image from '@lucide/astro/icons/image';
+
+const icons = {
+  monitor: Monitor,
+  'code-xml': CodeXml,
+  workflow: Workflow,
+  bot: Bot,
+  server: Server,
+  'life-buoy': LifeBuoy,
+  'message-square': MessageSquare,
+  'clipboard-list': ClipboardList,
+  hammer: Hammer,
+  rocket: Rocket,
+  'piggy-bank': PiggyBank,
+  users: Users,
+  'trending-up': TrendingUp,
+  'shield-check': ShieldCheck,
+  check: Check,
+  'circle-check': CircleCheck,
+  'arrow-right': ArrowRight,
+  'chevron-down': ChevronDown,
+  mail: Mail,
+  'map-pin': MapPin,
+  image: Image,
+} as const;
+
+interface Props {
+  name: keyof typeof icons | string;
+  size?: number;
+  class?: string;
+  'stroke-width'?: number;
+}
+const { name, size = 18, class: className, 'stroke-width': sw = 1.75 } = Astro.props;
+const Cmp = icons[name as keyof typeof icons];
+if (!Cmp) throw new Error(`Unknown icon "${name}"`);
+---
+
+<Cmp size={size} stroke-width={sw} class={className} aria-hidden="true" focusable="false" />

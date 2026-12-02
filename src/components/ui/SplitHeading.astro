@@ -1,0 +1,52 @@
+---
+/**
+ * Section H2 split into words for the mask reveal (src/scripts/sections.ts):
+ * each word sits in an overflow-clipped span and its inner span slides up
+ * from below. The heading keeps its full text in aria-label; the word spans
+ * are presentational. Without JS (or with reduced motion) the words just show.
+ * Pass `title` (with one accent phrase) or plain `text`.
+ */
+interface Props {
+  id?: string;
+  title?: { before: string; accent: string; after?: string };
+  text?: string;
+  class?: string;
+  accentClass?: string;
+}
+const { id, title, text, class: cls, accentClass = 's-accent' } = Astro.props;
+
+type Piece = { t: string; accent: boolean };
+const segments: Piece[] = title
+  ? [
+      { t: title.before, accent: false },
+      { t: title.accent, accent: true },
+      { t: title.after ?? '', accent: false },
+    ]
+  : [{ t: text ?? '', accent: false }];
+
+// Words can span segments ("build" + "." = one word), so split on spaces only.
+const words: Piece[][] = [[]];
+for (const seg of segments) {
+  seg.t.split(' ').forEach((part, i) => {
+    if (i > 0) words.push([]);
+    if (part) words[words.length - 1].push({ t: part, accent: seg.accent });
+  });
+}
+const clean = words.filter((w) => w.length);
+const label = segments.map((s) => s.t).join('');
+---
+
+<h2 id={id} class:list={[cls]} aria-label={label} data-s-h2>
+  {
+    clean.map((w, i) => (
+      <>
+        <span class="wm" aria-hidden="true">
+          <span class="wm__i" data-wm>
+            {w.map((p) => (p.accent ? <span class={accentClass}>{p.t}</span> : p.t))}
+          </span>
+        </span>
+        {i < clean.length - 1 && ' '}
+      </>
+    ))
+  }
+</h2>

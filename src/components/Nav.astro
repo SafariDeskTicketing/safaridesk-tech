@@ -1,0 +1,227 @@
+---
+import { site } from '../content/site';
+import { navLinks } from '../content/visible';
+
+// Off the home page, section links point back to it.
+const home = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const toHref = (h: string) => (home || !h.startsWith('#') ? h : `/${h}`);
+---
+
+<header class="site-header" data-header>
+  <div class="site-header__bar">
+    <a href={toHref('#top')} class="logo" aria-label={`${site.name}, back to top`}>
+      <!-- Placeholder mark + wordmark until the logo file arrives -->
+      <svg class="logo__mark" viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false">
+        <rect width="30" height="30" rx="8" fill="var(--c-button-bg)"></rect>
+        <rect x="7" y="8.5" width="12" height="4.5" rx="2.25" fill="#fff"></rect>
+        <rect x="11" y="17" width="12" height="4.5" rx="2.25" fill="var(--c-green-hover)"></rect>
+      </svg>
+      <span class="logo__text">{site.name}</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <ul>
+        {
+          navLinks.map((link) => (
+            <li>
+              <a class="nav-link" href={toHref(link.href)} data-nav-link={link.href.slice(1)}>
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <ul class="social" aria-label="Contact links">
+      <li>
+        <a class="social__link" href={site.nav.linkedin} aria-label={`${site.name} on LinkedIn`} rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path
+              d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.83v1.5h.06c.53-.95 1.84-1.95 3.79-1.95 4.05 0 4.8 2.5 4.8 5.76v5.69h-4v-5.04c0-1.2-.02-2.75-1.79-2.75-1.79 0-2.06 1.31-2.06 2.66v5.13h-4v-11Z"
+            ></path>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a class="social__link" href={`mailto:${site.nav.email}`} aria-label={`Email ${site.name}`}>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <rect x="3" y="5.5" width="18" height="13" rx="2"></rect>
+            <path d="m3.5 6.5 8.5 6.5 8.5-6.5" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+      </li>
+    </ul>
+
+    <button type="button" class="burger" aria-expanded="false" aria-controls="mobile-menu" data-menu-toggle>
+      <span class="sr-only" data-menu-label>Open menu</span>
+      <span class="burger__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    height: 80px;
+  }
+  /* White bar after the hero: fades in on a pseudo-element (opacity only). */
+  .site-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--c-header-scrolled-bg);
+    box-shadow: 0 5px 5px -4px rgba(0, 0, 0, 0.1);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .site-header.is-solid::before {
+    opacity: 1;
+  }
+  :global(html.menu-open) .site-header::before {
+    opacity: 0;
+  }
+
+  .site-header__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 100%;
+    padding-inline: 40px;
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--c-nav-hover);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .logo__mark {
+    flex: none;
+  }
+
+  .site-nav {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .site-nav ul {
+    display: flex;
+  }
+  .nav-link {
+    display: block;
+    padding: 0 15px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 40px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--c-text);
+    transition: color 200ms ease;
+  }
+  .nav-link:hover {
+    color: var(--c-nav-hover);
+  }
+  .nav-link[aria-current] {
+    color: var(--c-nav-active);
+  }
+  .nav-link[aria-current]:hover {
+    color: var(--c-nav-hover);
+  }
+
+  .social {
+    display: flex;
+    gap: 6px;
+  }
+  .social__link {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    /* Soft white backing: the plant photo sits behind these icons. */
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--c-text);
+    transition: color 200ms ease;
+  }
+  .social__link:hover {
+    color: var(--c-nav-hover);
+  }
+
+  /* Hamburger: three 3px bars, 7px apart. Opening slides the outer bars to
+     the centre, then rotates (bar-delay technique); closing reverses it. */
+  .burger {
+    display: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-right: -6px;
+    border-radius: 50%;
+    /* Soft white backing: the plant photo sits behind this corner. */
+    background: rgba(255, 255, 255, 0.88);
+  }
+  .burger__bars {
+    position: relative;
+    display: block;
+    width: 26px;
+    height: 23px;
+  }
+  .burger__bars span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--c-nav-hover);
+    transition:
+      translate 0.15s ease 0.15s,
+      rotate 0.15s ease 0s,
+      opacity 0s linear 0.15s;
+  }
+  .burger__bars span:nth-child(1) {
+    top: 0;
+  }
+  .burger__bars span:nth-child(2) {
+    top: 10px;
+  }
+  .burger__bars span:nth-child(3) {
+    top: 20px;
+  }
+  .burger[aria-expanded='true'] .burger__bars span {
+    transition:
+      translate 0.15s ease 0s,
+      rotate 0.15s ease 0.15s,
+      opacity 0s linear 0.15s;
+  }
+  .burger[aria-expanded='true'] .burger__bars span:nth-child(1) {
+    translate: 0 10px;
+    rotate: 45deg;
+  }
+  .burger[aria-expanded='true'] .burger__bars span:nth-child(2) {
+    opacity: 0;
+  }
+  .burger[aria-expanded='true'] .burger__bars span:nth-child(3) {
+    translate: 0 -10px;
+    rotate: -45deg;
+  }
+
+  @media (max-width: 1024px) {
+    .site-header__bar {
+      padding-inline: 20px;
+    }
+    .site-nav,
+    .social {
+      display: none;
+    }
+    .burger {
+      display: grid;
+    }
+  }
+</style>

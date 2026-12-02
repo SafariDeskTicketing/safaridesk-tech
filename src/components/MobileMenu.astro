@@ -1,0 +1,58 @@
+---
+import { site } from '../content/site';
+import { navLinks } from '../content/visible';
+
+// Off the home page, section links point back to it.
+const home = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const toHref = (h: string) => (home || !h.startsWith('#') ? h : `/${h}`);
+---
+
+<div id="mobile-menu" class="mobile-menu" data-mobile-menu hidden>
+  <nav aria-label="Mobile">
+    <ul>
+      {
+        navLinks.map((link) => (
+          <li>
+            <a class="mobile-menu__link" href={toHref(link.href)} data-menu-link>
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</div>
+
+<style>
+  .mobile-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    display: grid;
+    place-items: center;
+    padding: 96px 24px 48px;
+    background: #fff;
+    overflow-y: auto;
+  }
+  .mobile-menu ul {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .mobile-menu__link {
+    display: block;
+    padding: 10px 16px;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--c-text);
+    transition: color 200ms ease;
+  }
+  .mobile-menu__link:hover,
+  .mobile-menu__link[aria-current] {
+    color: var(--c-nav-hover);
+  }
+</style>

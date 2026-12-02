@@ -1,0 +1,121 @@
+---
+/**
+ * FAQ accordion: real <button aria-expanded> + region, one open at a time
+ * (src/scripts/sections.ts). Height animates with the grid-rows trick.
+ * Without JS every answer is visible. FAQPage JSON-LD from the same data.
+ */
+import { site } from '../../content/site';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+
+const s = site.faq;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: s.items.map((i) => ({
+    '@type': 'Question',
+    name: i.q,
+    acceptedAnswer: { '@type': 'Answer', text: i.a },
+  })),
+};
+---
+
+<section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-s-section>
+  <div class="s-container faq">
+    <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} tagline={s.tagline} />
+    <div class="faq__list" data-faq>
+      {
+        s.items.map((item, i) => (
+          <div class="s-paper faq__item" data-s-card data-faq-item>
+            <h3 class="faq__q">
+              <button type="button" id={`faq-q-${i}`} aria-expanded="true" aria-controls={`faq-a-${i}`} data-faq-btn>
+                <span>{item.q}</span>
+                <span class="s-icon faq__chev">
+                  <Icon name="chevron-down" size={20} stroke-width={1.5} />
+                </span>
+              </button>
+            </h3>
+            <div class="faq__a" id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} data-faq-panel>
+              <div class="faq__a-inner">
+                <p class="s-body">{item.a}</p>
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+    <p class="faq__more" data-s-card>
+      <a href={s.more.href} class="s-btn s-btn--outline" data-track="cta" data-track-label="faq: still unsure">
+        {s.more.label}
+      </a>
+    </p>
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</section>
+
+<style>
+  .faq {
+    max-width: calc(768px + 48px);
+  }
+  .faq__list {
+    display: grid;
+    gap: 14px;
+  }
+  .faq__q {
+    margin: 0;
+  }
+  .faq__q button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 22px 24px;
+    text-align: left;
+    font: inherit;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--s-ink);
+    border-radius: var(--s-paper-radius);
+  }
+  .faq__q button:hover .faq__chev,
+  .faq__q button[aria-expanded='true'] .faq__chev {
+    color: var(--s-green);
+  }
+  .faq__chev {
+    flex: none;
+    transition:
+      transform 300ms var(--s-ease),
+      color 250ms var(--s-ease);
+  }
+  .faq__q button[aria-expanded='true'] .faq__chev {
+    transform: rotate(180deg);
+  }
+  /* Height animation: grid rows 0fr <-> 1fr */
+  .faq__a {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 300ms var(--s-ease);
+  }
+  .faq__a[data-closed] {
+    grid-template-rows: 0fr;
+  }
+  .faq__a-inner {
+    overflow: hidden;
+    visibility: visible;
+    transition: visibility 0s 0s;
+  }
+  /* Closed answers leave the accessibility tree once the animation ends. */
+  .faq__a[data-closed] .faq__a-inner {
+    visibility: hidden;
+    transition: visibility 0s 300ms;
+  }
+  .faq__a :global(.s-body) {
+    padding: 0 24px 22px;
+  }
+  .faq__more {
+    margin: 44px 0 0;
+    text-align: center;
+  }
+</style>

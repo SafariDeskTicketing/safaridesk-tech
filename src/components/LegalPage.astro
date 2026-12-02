@@ -1,0 +1,41 @@
+---
+/** Placeholder legal page (noindex) until the real text is supplied. */
+import Base from '../layouts/Base.astro';
+import { site } from '../content/site';
+
+interface Props {
+  heading: string;
+}
+const { heading } = Astro.props;
+---
+
+<Base title={`${heading} | ${site.name}`} noindex>
+  <section class="s-section legal" aria-labelledby="legal-title">
+    <div class="s-container legal__inner">
+      <p class="s-eyebrow">Legal</p>
+      <h1 id="legal-title" class="s-title">{heading}</h1>
+      <!-- PLACEHOLDER: legal text to be supplied before launch. -->
+      <p class="s-subline">
+        This page is being prepared. If you have a question in the meantime, email
+        <a href={`mailto:${site.nav.email}`}>{site.nav.email}</a>.
+      </p>
+      <p class="legal__back"><a href="/">← Back to the home page</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .legal__inner {
+    padding-top: 160px;
+    min-height: 70vh;
+  }
+  .legal a {
+    color: var(--s-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .legal__back {
+    margin-top: 32px;
+    font-weight: 500;
+  }
+</style>

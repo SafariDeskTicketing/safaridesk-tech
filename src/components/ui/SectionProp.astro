@@ -1,0 +1,85 @@
+---
+/**
+ * A desk prop inside a section (reuses the hero cut-outs in /public/hero/).
+ * Three wrappers, like the hero: position > scroll parallax > fly-in/rotation.
+ * Hidden below `minWidth` (props must never overlap text or cards).
+ * Motion in src/scripts/sections.ts.
+ */
+interface Props {
+  name: string; // file in /public/hero/ (without extension)
+  w: number; // intrinsic image size (px)
+  h: number;
+  width: number; // displayed width (px)
+  pos: string; // CSS position, e.g. "top:-40px;right:-90px"
+  rotate?: number; // resting rotation (deg)
+  from: 'left' | 'right' | 'bottom';
+  parallax?: number; // % of the section's scroll travel (negative = up faster)
+  minWidth: 768 | 1024 | 1280 | 1360 | 1440;
+  mask?: 'top' | 'bottom'; // soft-fade a photo-edge cut that can't sit off screen
+}
+const { name, w, h, width, pos, rotate = 0, from, parallax = -12, minWidth, mask } = Astro.props;
+const height = Math.round((width * h) / w);
+---
+
+<div
+  class:list={['s-prop', `s-prop--min-${minWidth}`, mask && `s-prop--mask-${mask}`]}
+  style={`${pos};width:${width}px;height:${height}px`}
+  aria-hidden="true"
+  data-s-prop
+  data-from={from}
+  data-rotate={rotate}
+>
+  <div class="s-prop__pxl" data-s-prop-pxl data-level={parallax}>
+    <picture style={`transform:rotate(${rotate}deg)`} data-s-prop-img>
+      <source srcset={`/hero/${name}.webp`} type="image/webp" />
+      <img src={`/hero/${name}.png`} width={w} height={h} alt="" loading="lazy" decoding="async" />
+    </picture>
+  </div>
+</div>
+
+<style>
+  .s-prop__pxl {
+    width: 100%;
+    height: 100%;
+  }
+  .s-prop--min-768,
+  .s-prop--min-1024,
+  .s-prop--min-1280,
+  .s-prop--min-1360,
+  .s-prop--min-1440 {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .s-prop--min-768 {
+      display: block;
+    }
+  }
+  @media (min-width: 1024px) {
+    .s-prop--min-1024 {
+      display: block;
+    }
+  }
+  @media (min-width: 1280px) {
+    .s-prop--min-1280 {
+      display: block;
+    }
+  }
+  @media (min-width: 1360px) {
+    .s-prop--min-1360 {
+      display: block;
+    }
+  }
+  @media (min-width: 1440px) {
+    .s-prop--min-1440 {
+      display: block;
+    }
+  }
+  .s-prop--mask-top picture {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 14%);
+  }
+  .s-prop--mask-bottom picture {
+    -webkit-mask-image: linear-gradient(to top, transparent 0, #000 14%);
+    mask-image: linear-gradient(to top, transparent 0, #000 14%);
+  }
+</style>

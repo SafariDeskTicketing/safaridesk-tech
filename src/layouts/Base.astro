@@ -1,0 +1,117 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import { site } from '../content/site';
+import Nav from '../components/Nav.astro';
+import MobileMenu from '../components/MobileMenu.astro';
+import Footer from '../components/Footer.astro';
+
+const {
+  title = site.seo.title,
+  description = site.seo.description,
+  noindex = false,
+} = Astro.props as {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+};
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+
+// Colours from site.ts become --c-* variables (e.g. heroBg -> --c-hero-bg).
+const kebab = (s: string) => s.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase());
+const colorVars = Object.entries(site.colors)
+  .map(([k, v]) => `--c-${kebab(k)}:${v}`)
+  .join(';');
+
+// Preload the three props that are on screen first (laptop is hidden below 480px).
+const preloads = site.props
+  .filter((p) => isHome && p.preload)
+  .map((p) => ({ href: `/hero/${p.name}.webp`, media: p.show[3] ? undefined : '(min-width: 480px)' }));
+
+// Organization schema. PLACEHOLDER: email and logo until Dev supplies them.
+const orgLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: site.name,
+  url: new URL('/', Astro.site).toString(),
+  email: site.nav.email,
+  logo: new URL('/favicon.svg', Astro.site).toString(),
+  address: { '@type': 'PostalAddress', addressLocality: 'Washington', addressRegion: 'DC', addressCountry: 'US' },
+  sameAs: [site.nav.linkedin],
+};
+---
+
+<!doctype html>
+<html lang="en" style={colorVars}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={site.colors.heroBg} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <!-- Favicon placeholder until the logo file arrives -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <script type="application/ld+json" set:html={JSON.stringify(orgLd)} />
+
+    {preloads.map((p) => <link rel="preload" as="image" type="image/webp" href={p.href} media={p.media} />)}
+
+    <!--
+      Motion is opt-in: without JS, or with prefers-reduced-motion, the hero
+      renders in its final state. With motion, the stage starts hidden and the
+      hero timeline fades it in. Failsafe: show it if the script never starts.
+    -->
+    <script is:inline>
+      // Always open at the top: stop the browser restoring an old scroll
+      // position on reload (it did so mid-layout, landing slightly down).
+      // A real #section hash still jumps natively.
+      try {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      } catch (e) {}
+      (function () {
+        var d = document.documentElement;
+        try {
+          if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        } catch (e) {}
+        d.classList.add('hero-motion');
+        setTimeout(function () {
+          if (!window.__heroStarted) d.classList.remove('hero-motion');
+        }, 3000);
+      })();
+    </script>
+
+    <Font cssVariable="--font-montserrat" preload={[{ weight: 800 }]} />
+    <Font cssVariable="--font-poppins" preload={[{ weight: 600 }]} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Nav />
+    <MobileMenu />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import '../scripts/smooth-scroll';
+      import '../scripts/analytics';
+      import '../scripts/nav';
+      import '../scripts/hero';
+      import '../scripts/statement';
+      import '../scripts/sections';
+      import '../scripts/contact';
+    </script>
+  </body>
+</html>
+
+<style>
+  main:focus {
+    outline: none;
+  }
+</style>

@@ -1,0 +1,295 @@
+---
+/**
+ * Contact and booking. Step 1: the form (on one sheet of paper) posts to
+ * PUBLIC_FORM_ENDPOINT (Formspree). Step 2 (after success): the booking embed
+ * from PUBLIC_BOOKING_URL, or a "coming soon" note if that's empty.
+ * Behaviour in src/scripts/contact.ts.
+ */
+import { site } from '../../content/site';
+import { formEndpoint, bookingUrl } from '../../content/visible';
+import SectionHeader from '../ui/SectionHeader.astro';
+import SectionProp from '../ui/SectionProp.astro';
+import Logo from '../ui/Logo.astro';
+import Icon from '../ui/Icon.astro';
+
+const c = site.contact;
+---
+
+<section id={c.id} class="s-section" aria-labelledby={`${c.id}-title`} data-s-section>
+  <!-- Phone lying at the right edge beside the form. -->
+  <SectionProp name="phone" w={460} h={690} width={150} pos="right:min(calc((100vw - 1240px) / 2 - 150px), 40px);top:44%" rotate={-14} from="right" parallax={-20} minWidth={1440} />
+  <div class="s-container">
+    <SectionHeader id={c.id} eyebrow={c.eyebrow} title={c.title} tagline={c.tagline} subline={c.text} />
+
+    <div class="contact">
+      <div class="s-paper contact__info" data-s-card>
+        <Logo />
+        <p class="contact__line">{c.line}</p>
+        <hr class="contact__rule" />
+        <p class="contact__meta">
+          <span class="s-icon"><Icon name="map-pin" size={18} stroke-width={1.5} /></span>
+          {c.reach}
+        </p>
+        <p class="contact__meta">
+          <span class="s-icon"><Icon name="mail" size={18} stroke-width={1.5} /></span>
+          <a href={`mailto:${site.nav.email}`} data-track="cta" data-track-label="contact: email">{site.nav.email}</a>
+        </p>
+        <a class="contact__social" href={site.nav.linkedin} aria-label={`${site.name} on LinkedIn`} rel="noopener">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.83v1.5h.06c.53-.95 1.84-1.95 3.79-1.95 4.05 0 4.8 2.5 4.8 5.76v5.69h-4v-5.04c0-1.2-.02-2.75-1.79-2.75-1.79 0-2.06 1.31-2.06 2.66v5.13h-4v-11Z"></path>
+          </svg>
+        </a>
+      </div>
+
+      <div class="s-paper contact__form" data-s-card>
+        <form class="cform" novalidate data-contact-form data-endpoint={formEndpoint} data-booking={bookingUrl}>
+          <div class="cform__row">
+            <div class="cform__field">
+              <label for="cf-name">Name</label>
+              <input id="cf-name" name="name" type="text" autocomplete="name" required />
+              <p class="cform__err" data-err-for="name">Please tell us your name.</p>
+            </div>
+            <div class="cform__field">
+              <label for="cf-email">Email</label>
+              <input id="cf-email" name="email" type="email" autocomplete="email" required />
+              <p class="cform__err" data-err-for="email">Please enter a valid email address.</p>
+            </div>
+          </div>
+          <div class="cform__row">
+            <div class="cform__field">
+              <label for="cf-company">Company</label>
+              <input id="cf-company" name="company" type="text" autocomplete="organization" />
+            </div>
+            <div class="cform__field">
+              <label for="cf-size">Team size</label>
+              <select id="cf-size" name="team_size">
+                <option value="">Select</option>
+                {c.teamSizes.map((t) => <option value={t}>{t}</option>)}
+              </select>
+            </div>
+          </div>
+          <div class="cform__field">
+            <label for="cf-fix">What would you like to fix?</label>
+            <textarea id="cf-fix" name="message" rows="3" required></textarea>
+            <p class="cform__err" data-err-for="message">Tell us a little about what you'd like to fix.</p>
+          </div>
+          <!-- Honeypot: humans never see or fill this -->
+          <div class="cform__hp" aria-hidden="true">
+            <label for="cf-gotcha">Leave this empty</label>
+            <input id="cf-gotcha" name="_gotcha" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <button type="submit" class="s-btn s-btn--primary cform__submit" data-contact-submit>
+            {c.submit}
+          </button>
+          <p class="cform__status" role="status" aria-live="polite" data-contact-status></p>
+        </form>
+
+        <div class="booking" hidden data-booking-step>
+          <p class="booking__msg" data-booking-msg>{c.success}</p>
+          <div class="booking__embed" data-booking-embed></div>
+          <p class="booking__pending" hidden data-booking-pending>{c.bookingPending}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  @media (min-width: 1024px) {
+    .contact {
+      grid-template-columns: 4fr 7fr;
+      align-items: stretch;
+    }
+  }
+  .contact__info,
+  .contact__form {
+    padding: 32px 28px;
+  }
+  @media (min-width: 768px) {
+    .contact__info,
+    .contact__form {
+      padding: 44px 44px;
+    }
+  }
+  .contact__info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .contact__line {
+    margin: 28px 0 0;
+    font-family: var(--font-montserrat);
+    font-weight: 800;
+    font-size: clamp(22px, 2.2vw, 26px);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    color: var(--s-ink);
+  }
+  .contact__rule {
+    width: 100%;
+    margin: 28px 0 22px;
+    border: 0;
+    border-top: 1px solid var(--s-rule);
+  }
+  .contact__meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: var(--s-body);
+  }
+  .contact__meta a {
+    color: var(--s-ink);
+    text-decoration: underline;
+    text-decoration-color: rgba(51, 51, 51, 0.3);
+    text-underline-offset: 3px;
+  }
+  .contact__social {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin-top: auto;
+    border-radius: 50%;
+    border: 1.5px solid var(--s-ink);
+    color: var(--s-ink);
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+  .contact__social:hover {
+    background: var(--s-ink);
+    color: #fff;
+  }
+  @media (max-width: 1023.98px) {
+    .contact__social {
+      margin-top: 18px;
+    }
+  }
+
+  /* Form: writing on paper (bottom rule only) */
+  .cform {
+    display: grid;
+    gap: 22px;
+  }
+  .cform__row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  @media (min-width: 640px) {
+    .cform__row {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+  }
+  .cform__field {
+    display: grid;
+    gap: 4px;
+  }
+  .cform label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--s-ink);
+  }
+  .cform input,
+  .cform select,
+  .cform textarea {
+    width: 100%;
+    padding: 10px 0 9px;
+    border: 0;
+    border-bottom: 1.5px solid rgba(51, 51, 51, 0.35);
+    border-radius: 0;
+    background: transparent;
+    color: var(--s-ink);
+    font: inherit;
+    font-size: 16px;
+    transition: border-color 200ms ease;
+  }
+  .cform select {
+    appearance: auto;
+  }
+  .cform textarea {
+    resize: vertical;
+    min-height: 84px;
+  }
+  .cform input:focus,
+  .cform select:focus,
+  .cform textarea:focus {
+    outline: none;
+    border-bottom-color: var(--s-green);
+  }
+  .cform input:focus-visible,
+  .cform select:focus-visible,
+  .cform textarea:focus-visible {
+    box-shadow: 0 2px 0 var(--s-green);
+  }
+  .cform [aria-invalid='true'] {
+    border-bottom-color: #b42318;
+  }
+  .cform__err {
+    display: none;
+    margin: 2px 0 0;
+    color: #b42318;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .cform__err.is-shown {
+    display: block;
+  }
+  .cform__hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cform__submit {
+    justify-self: start;
+    margin-top: 4px;
+  }
+  .cform__submit[disabled] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+  .cform__status {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--s-ink);
+  }
+  .cform__status:empty {
+    display: none;
+  }
+  .cform__status.is-error {
+    color: #b42318;
+  }
+
+  /* Booking step */
+  .booking__msg {
+    margin: 0 0 18px;
+    font-weight: 500;
+    color: var(--s-ink);
+  }
+  .booking__embed :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 640px;
+    border: 0;
+  }
+  .booking__pending {
+    margin: 0;
+    padding: 14px 0;
+    border-top: 1px solid var(--s-rule);
+    color: var(--s-ink);
+    font-weight: 500;
+  }
+</style>

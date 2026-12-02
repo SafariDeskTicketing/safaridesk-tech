@@ -1,0 +1,241 @@
+/*
+ * One desk, one design language (see DESIGN.md).
+ * The page is the desk (#F9F9F9 everywhere); cards are sheets of paper lying
+ * on it, with the same drop shadow as the hero props. Type follows the hero:
+ * Montserrat 800 headings with a full stop, Poppins letter-spaced taglines.
+ */
+:root {
+  /* Desk + ink */
+  --s-bg: #f9f9f9;
+  --s-ink: #333333;
+  --s-body: #5b6662;
+  --s-eyebrow: rgba(51, 51, 51, 0.5); /* nav-link style */
+  --s-green: #12a150; /* accent word in headings, check marks, lines */
+  --s-blue: #007aff; /* optional accent, at most one section */
+  --s-button: var(--c-button-bg, #0b7a3b); /* hero button green (AA with white) */
+  --s-button-hover: var(--c-button-hover, #0d8540);
+
+  /* Paper */
+  --s-paper: #ffffff;
+  --s-paper-radius: 6px;
+  --s-shadow: 0 12px 24px rgba(0, 0, 0, 0.18); /* same as the baked prop shadow */
+  --s-shadow-lift: 0 18px 32px rgba(0, 0, 0, 0.2);
+  --s-rule: rgba(51, 51, 51, 0.12); /* hairlines inside paper (dividers, inputs) */
+
+  /* Motion */
+  --s-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer components {
+  /* ---------- Sections ---------- */
+  .s-section {
+    position: relative;
+    background: var(--s-bg);
+    color: var(--s-ink);
+    overflow-x: clip;
+  }
+  .s-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding: 90px 24px;
+  }
+  @media (min-width: 768px) {
+    .s-container {
+      padding-block: 140px;
+    }
+  }
+
+  /* ---------- Header: eyebrow → H2. → tagline ---------- */
+  .s-header {
+    margin: 0 auto 64px;
+    text-align: center;
+  }
+  .s-eyebrow {
+    margin: 0 0 18px;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--s-eyebrow);
+  }
+  .s-title {
+    margin: 0 auto;
+    max-width: 18ch;
+    font-family: var(--font-montserrat);
+    font-weight: 800;
+    font-size: clamp(32px, 4.2vw, 52px);
+    line-height: 1.05;
+    letter-spacing: -0.05em;
+    color: var(--s-ink);
+    text-wrap: balance;
+  }
+  .s-accent {
+    color: var(--s-green);
+  }
+  /* Word mask for the H2 reveal: the clip box gets a little room below the
+     baseline so descenders (g, q, y) aren't cut at line-height 1.05. */
+  .wm {
+    display: inline-block;
+    overflow: clip;
+    vertical-align: bottom;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  .wm__i {
+    display: inline-block;
+  }
+  .s-accent--blue {
+    color: var(--s-blue);
+  }
+  .s-tagline {
+    margin: 22px 0 0;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 1.6;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--s-ink);
+  }
+  @media (min-width: 768px) {
+    .s-tagline {
+      font-size: 14px;
+      letter-spacing: 4px;
+    }
+  }
+  .s-subline {
+    margin: 18px auto 0;
+    max-width: 56ch;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--s-body);
+  }
+
+  /* ---------- Paper ---------- */
+  .s-paper {
+    background: var(--s-paper);
+    border-radius: var(--s-paper-radius);
+    box-shadow: var(--s-shadow);
+    transition:
+      transform 300ms var(--s-ease),
+      box-shadow 300ms var(--s-ease);
+  }
+  .s-paper--hover:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--s-shadow-lift);
+  }
+
+  /* Item text */
+  .s-item-title {
+    margin: 0 0 8px;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1.35;
+    color: var(--s-ink);
+  }
+  .s-body {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--s-body);
+  }
+  /* Icons: thin line, ink; green only on hover of their card. */
+  .s-icon {
+    display: inline-flex;
+    color: var(--s-ink);
+    transition: color 250ms var(--s-ease);
+  }
+  .s-paper--hover:hover .s-icon {
+    color: var(--s-green);
+  }
+
+  /* Small tag (examples, tech) */
+  .s-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding-inline: 10px;
+    border-radius: 999px;
+    background: var(--s-bg);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--s-body);
+    white-space: nowrap;
+  }
+
+  /* ---------- Buttons: the hero button ---------- */
+  .s-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 15px 40px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 1.4;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-align: center;
+    text-wrap: balance;
+    max-width: 100%; /* long labels wrap instead of pushing the card wider */
+    transition:
+      background-color 150ms cubic-bezier(0.45, 0, 0.55, 1),
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+  .s-btn--primary {
+    background: var(--s-button);
+    color: #fff;
+  }
+  .s-btn--primary:hover {
+    background: var(--s-button-hover);
+  }
+  .s-btn--outline {
+    border: 1.5px solid var(--s-ink);
+    color: var(--s-ink);
+    padding: 13.5px 38.5px;
+  }
+  .s-btn--outline:hover {
+    background: var(--s-ink);
+    color: #fff;
+  }
+  @media (max-width: 479.98px) {
+    .s-btn {
+      padding: 13px 28px;
+      letter-spacing: 1.5px;
+    }
+    .s-btn--outline {
+      padding: 11.5px 26.5px;
+    }
+  }
+
+  /* ---------- Dev-only placeholder marker ---------- */
+  .s-placeholder {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: #b42318;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* ---------- Desk props inside sections ---------- */
+  .s-prop {
+    position: absolute;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .s-prop picture,
+  .s-prop img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}
