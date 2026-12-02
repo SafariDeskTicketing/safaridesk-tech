@@ -66,7 +66,7 @@ The nine props in `public/hero/` are cut out of free Unsplash photos (commercial
 To swap one for a different image:
 
 1. Make a transparent PNG at **2× the slot size** listed in `site.ts` → `props`, using the same file name. For example, `mouse.png` is 496 × 788 for a 248 × 394 slot.
-   The files are `mouse`, `plant`, `notebook`, `laptop`, `stylus`, `phone`, `coffee`, `clip-1` and `clip-2`.
+   The files are `mouse`, `plant`, `keyboard`, `laptop`, `stylus`, `phone`, `coffee` and `glasses`.
 2. Save a `.webp` version next to it. Browsers get the WebP and fall back to the PNG. For example, run `cwebp -q 86 -alpha_q 90 mouse.png -o mouse.webp`.
 3. If an item is cut off by its photo's frame, put the straight cut on the side that sits off-screen in the hero (for example, top and right for `plant`).
 

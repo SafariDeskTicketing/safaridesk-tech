@@ -110,20 +110,22 @@ export const site = {
    * rotate: [start, end] in degrees. start/duration in ms. show: per level.
    * parallax: scroll parallax level (% of scroll distance; negative = moves up faster).
    * Images are 2x the slot size (see scripts/hero-images/).
-   * Offsets match the reference, except plant yo at level 3 (-60, reference
-   * 273): the reference puts the plant behind the headline on phones; here it
-   * stays in the top-right corner so no prop sits behind the text.
+   * Sizes: the reference (codefusion) slot sizes +15%, same anchor offsets,
+   * except where noted below. keyboard and glasses replace the reference's
+   * notebook and two paperclips and have their own placement.
+   * Deviations from the reference offsets:
+   *  - plant: pulled in so ~70% of it shows in the top-right corner (all levels)
+   *  - keyboard / glasses: placed so nothing sits behind the hero text
    */
   props: [
-    { name: 'mouse', w: 248, h: 394, anchor: 'top-left', xo: [-15, -101, -140, -229], yo: [6, -20, 34, -38], from: 'left', fromY: 0, rotate: [-90, 53], start: 500, duration: 2500, show: [true, true, true, true], parallax: -10, preload: true },
-    { name: 'plant', w: 700, h: 600, anchor: 'top-right', xo: [-92, -172, -150, -115], yo: [-149, -168, -158, -60], from: 'right', fromY: -500, rotate: [90, 0], start: 500, duration: 2500, show: [true, true, true, true], parallax: -15, preload: true },
-    { name: 'notebook', w: 900, h: 1000, anchor: 'bottom-left', xo: [-372, -372, -540, -638], yo: [-484, -484, -520, -522], from: 'left', fromY: 0, rotate: [45, 0], start: 650, duration: 2500, show: [true, true, true, false], parallax: -20, preload: false },
-    { name: 'laptop', w: 730, h: 520, anchor: 'bottom-right', xo: [-364, -383, -479, -553], yo: [-155, -174, -180, -202], from: 'right', fromY: 0, rotate: [-65, 0], start: 700, duration: 1500, show: [true, true, true, false], parallax: -15, preload: true },
-    { name: 'stylus', w: 300, h: 500, anchor: 'bottom-right', xo: [222, 222, 105, 8], yo: [8, 8, -17, -10], from: 'right', fromY: 0, rotate: [90, 0], start: 500, duration: 1500, show: [true, true, true, false], parallax: -25, preload: false },
-    { name: 'phone', w: 200, h: 300, anchor: 'bottom-left', xo: [134, 134, -2, -57], yo: [67, 67, 50, 6], from: 'bottom', fromY: 0, rotate: [90, 0], start: 1050, duration: 1500, show: [true, true, true, false], parallax: -30, preload: false },
-    { name: 'coffee', w: 300, h: 400, anchor: 'bottom-left', xo: [181, 181, 30, -39], yo: [-170, -170, -190, -212], from: 'bottom', fromY: 0, rotate: [-90, 0], start: 1250, duration: 1500, show: [true, true, false, false], parallax: -25, preload: false },
-    { name: 'clip-1', w: 50, h: 100, anchor: 'bottom-left', xo: [393, 393, 201, 81], yo: [218, 218, 183, 191], from: 'bottom', fromY: 0, rotate: [-90, 0], start: 500, duration: 1500, show: [true, true, true, false], parallax: -30, preload: false },
-    { name: 'clip-2', w: 50, h: 100, anchor: 'bottom-left', xo: [346, 346, 165, 36], yo: [255, 255, 237, 231], from: 'bottom', fromY: 0, rotate: [90, 310], start: 550, duration: 2000, show: [true, true, true, false], parallax: -25, preload: false },
+    { name: 'mouse', w: 285, h: 453, anchor: 'top-left', xo: [-35, -101, -140, -229], yo: [-25, -20, 34, -38], from: 'left', fromY: 0, rotate: [-90, 53], start: 500, duration: 2500, show: [true, true, true, true], parallax: -10, preload: true },
+    { name: 'plant', w: 805, h: 690, anchor: 'top-right', xo: [-140, -140, -140, -200], yo: [0, 0, 0, 0], from: 'right', fromY: -500, rotate: [90, 0], start: 500, duration: 2500, show: [true, true, true, true], parallax: -15, preload: true },
+    { name: 'keyboard', w: 715, h: 532, anchor: 'bottom-left', xo: [-190, -190, -230, -230], yo: [-110, -110, -60, -60], from: 'left', fromY: 0, rotate: [45, 22], start: 650, duration: 2500, show: [true, true, true, false], parallax: -20, preload: false },
+    { name: 'laptop', w: 840, h: 598, anchor: 'bottom-right', xo: [-364, -383, -479, -553], yo: [-155, -174, -180, -202], from: 'right', fromY: 0, rotate: [-65, 0], start: 700, duration: 1500, show: [true, true, true, false], parallax: -15, preload: true },
+    { name: 'stylus', w: 345, h: 575, anchor: 'bottom-right', xo: [190, 190, 40, 8], yo: [-110, -110, -90, -10], from: 'right', fromY: 0, rotate: [90, 0], start: 500, duration: 1500, show: [true, true, true, false], parallax: -25, preload: false },
+    { name: 'phone', w: 230, h: 345, anchor: 'bottom-left', xo: [134, 134, -2, -57], yo: [67, 67, 50, 6], from: 'bottom', fromY: 0, rotate: [90, 0], start: 1050, duration: 1500, show: [true, true, true, false], parallax: -30, preload: false },
+    { name: 'coffee', w: 345, h: 460, anchor: 'bottom-left', xo: [181, 181, 30, -39], yo: [-170, -170, -190, -212], from: 'bottom', fromY: 0, rotate: [-90, 0], start: 1250, duration: 1500, show: [true, true, false, false], parallax: -25, preload: false },
+    { name: 'glasses', w: 480, h: 180, anchor: 'bottom-left', xo: [380, 380, 130, 81], yo: [90, 90, 50, 191], from: 'bottom', fromY: 0, rotate: [-90, -15], start: 500, duration: 1500, show: [true, true, true, false], parallax: -30, preload: false },
   ] as const satisfies readonly HeroProp[],
 
   /** Hero timeline (ms from page start). Eases are GSAP names. */

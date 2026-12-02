@@ -25,24 +25,24 @@ SCALE = 2  # export at 2x slot size
 # shadow direction), white-balance reference, keep-largest erosion radius,
 # extra options.
 ITEMS = [
-    dict(name="mouse", src="mouse.jpg", crop=(5150, 2480, 5960, 3900), rot=0, slot=(248, 394), place="center", fill=0.8,
+    # Slot sizes are the reference (codefusion) slots +15%. The keyboard and
+    # glasses have no reference slot; they are sized to scale with the mouse.
+    dict(name="mouse", src="mouse.jpg", crop=(5150, 2480, 5960, 3900), rot=0, slot=(285, 453), place="center", fill=0.8,
          final_rot=53, wb="fg", erode=6, desat=0.25, spill=True),
-    dict(name="plant", src="plant.jpg", crop=(3250, 0, 5773, 1750), rot=0, slot=(700, 600), place="top-right", fill=0.6,
+    dict(name="plant", src="plant.jpg", crop=(3250, 0, 5773, 1750), rot=0, slot=(805, 690), place="top-right", fill=0.6,
          final_rot=0, wb="bg", erode=0, cut=("top", "right")),
-    dict(name="notebook", src="notebook-pencil-phone.jpg", crop=(1230, 950, 3540, 2760), rot=90, slot=(900, 1000),
-         place="center", fill=0.9, final_rot=0, wb="bg", erode=4),
-    dict(name="laptop", src="laptop-mug.jpg", crop=(0, 0, 3000, 4000), rot=180, slot=(730, 520), place="top-left",
+    dict(name="keyboard", src="spare.jpg", crop=(3950, 1000, 5621, 3250), rot=0, slot=(715, 532), place="left",
+         final_rot=22, wb="bg", erode=0, cut=("left",), geometry="keyboard"),
+    dict(name="laptop", src="laptop-mug.jpg", crop=(0, 0, 3000, 4000), rot=180, slot=(840, 598), place="top-left",
          final_rot=0, wb="bg", erode=0, cut=("bottom", "right"), context="full", geometry="laptop"),
-    dict(name="stylus", src="notebook-pencil-phone.jpg", crop=(3200, 1190, 3850, 2480), rot=0, slot=(300, 500),
+    dict(name="stylus", src="notebook-pencil-phone.jpg", crop=(3200, 1190, 3850, 2480), rot=0, slot=(345, 575),
          place="bottom-right", fill=0.86, final_rot=0, wb="bg", erode=2),
-    dict(name="phone", src="notebook-pencil-phone.jpg", crop=(40, 1380, 1020, 2650), rot=0, slot=(200, 300),
+    dict(name="phone", src="notebook-pencil-phone.jpg", crop=(40, 1380, 1020, 2650), rot=0, slot=(230, 345),
          place="center", final_rot=0, wb="bg", erode=3),
-    dict(name="coffee", src="spare.jpg", crop=(3560, 0, 5140, 1180), rot=180, slot=(300, 400), place="bottom-center",
+    dict(name="coffee", src="spare.jpg", crop=(3560, 0, 5140, 1180), rot=180, slot=(345, 460), place="bottom-center",
          final_rot=0, wb="bg", erode=10, cut=("bottom",), context="full", solid=0.3),
-    dict(name="clip-1", src="clips.jpg", crop=(1250, 1050, 1670, 1480), rot=90, slot=(50, 100), place="center",
-         final_rot=0, wb="bg", erode=1),
-    dict(name="clip-2", src="clips.jpg", crop=(1470, 1310, 1910, 1670), rot=90, slot=(50, 100), place="center",
-         final_rot=310, wb="bg", erode=1),
+    dict(name="glasses", src="laptop-mug.jpg", crop=(1050, 900, 2650, 2300), rot=38.7, slot=(480, 180), place="center",
+         final_rot=-15, wb="bg", erode=0, geometry="glasses"),
 ]
 
 so = ort.SessionOptions()
@@ -161,6 +161,58 @@ def laptop_mask(rgb, a):
     return shape
 
 
+def keyboard_mask(rgb, crop):
+    """Keyboard outline from its three visible straight edges (snapped to the
+    photo) plus the photo's right frame edge, where it is cut off."""
+    lum = rgb.mean(-1)
+    H, W = lum.shape
+    ox, oy = crop[0], crop[1]
+    c = lambda X, Y: (X - ox, Y - oy)
+    top0, top1, n1 = refine_edge(lum, c(4687, 1107), c(5560, 1622))
+    lft0, lft1, n2 = refine_edge(lum, c(4600, 1225), c(4080, 2120))
+    bot0, bot1, n3 = refine_edge(lum, c(4087, 2162), c(5560, 3020))
+    frame = ((W - 1, 0), (W - 1, H))
+    tl = line_intersect(top0, top1, lft0, lft1)
+    bl = line_intersect(lft0, lft1, bot0, bot1)
+    tr = line_intersect(top0, top1, *frame)
+    br = line_intersect(bot0, bot1, *frame)
+    poly = [tl, (tr[0] + 6, tr[1]), (br[0] + 6, br[1]), bl]
+    m = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(m).polygon([(float(x), float(y)) for x, y in poly], fill=255)
+    shape = np.asarray(m) > 0
+    disk = np.hypot(*np.mgrid[-45:46, -45:46]) <= 45
+    shape = ndimage.binary_dilation(ndimage.binary_erosion(shape, structure=disk, border_value=1), structure=disk, border_value=0)
+    angle = math.degrees(math.atan2(top1[1] - top0[1], top1[0] - top0[0]))
+    print(f"  keyboard edges: samples {n1}/{n2}/{n3}; corners tl {tuple(round(v) for v in tl)} bl {tuple(round(v) for v in bl)}; angle {angle:.1f}", flush=True)
+    return shape, angle
+
+
+def glasses_alpha(rgb, crop):
+    """Dark frames on a light desk: matte from luminance. Lenses stay clear,
+    the desk shadow and the laptop's dark keys/bezel are left out."""
+    lum = rgb.mean(-1)
+    H, W = lum.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    X, Y = xx + crop[0], yy + crop[1]
+    laptop_edge = 1100 + (Y - 1100) * 0.317  # laptop's right edge in the photo
+    region = (X > laptop_edge - 20) & (Y < 2240) & (Y > 930)
+    core = (lum < 0.45) & region
+    core = ndimage.binary_closing(core, iterations=2)
+    lab, n = ndimage.label(core)
+    sizes = ndimage.sum(core, lab, range(1, n + 1))
+    core = np.isin(lab, 1 + np.flatnonzero(sizes > 800))
+    # fill tiny specular gaps only (keep the lens openings)
+    holes = ndimage.binary_fill_holes(core) & ~core
+    hl, hn = ndimage.label(holes)
+    hs = ndimage.sum(holes, hl, range(1, hn + 1))
+    core |= np.isin(hl, 1 + np.flatnonzero(hs < 1500))
+    soft = np.clip((0.70 - lum) / (0.70 - 0.25), 0, 1)
+    band = ndimage.binary_dilation(core, iterations=3) & region
+    a = np.where(core, 1.0, np.where(band, soft, 0.0)).astype(np.float32)
+    a = ndimage.gaussian_filter(a, 0.6)
+    return a, core
+
+
 def cut_out(it):
     full = Image.open(os.path.join(SRC, it["src"])).convert("RGB")
     im = full.crop(it["crop"])
@@ -175,9 +227,17 @@ def cut_out(it):
 
     solid = it.get("solid")
     hard = (a > solid) if solid else (a > 0.5)
-    if it.get("geometry") == "laptop":
+    geo = it.get("geometry")
+    rot = it["rot"]
+    if geo == "laptop":
         shape = laptop_mask(rgb, a)
         hard = shape
+    elif geo == "keyboard":
+        shape, ang = keyboard_mask(rgb, it["crop"])
+        hard = shape
+        rot = ang + 180  # long axis horizontal, cut end to the left
+    elif geo == "glasses":
+        a_gl, hard = glasses_alpha(rgb, it["crop"])
     if solid:
         hard = ndimage.binary_fill_holes(hard)
         hard = ndimage.binary_opening(hard, iterations=3)
@@ -190,8 +250,10 @@ def cut_out(it):
         sizes = ndimage.sum(core, lab, range(1, n + 1))
         core = lab == (1 + int(np.argmax(sizes)))
     keep = ndimage.binary_dilation(core, iterations=r + 3) if r else core
-    if it.get("geometry") == "laptop":
+    if geo in ("laptop", "keyboard"):
         a = np.clip(ndimage.gaussian_filter(shape.astype(np.float32), 1.6) * 1.15 - 0.075, 0, 1)
+    elif geo == "glasses":
+        a = a_gl
     elif solid:
         # White-on-white items: the model's alpha is patchy, so use the cleaned
         # shape itself with a smooth anti-aliased edge.
@@ -236,8 +298,8 @@ def cut_out(it):
 
     out = np.dstack([rgb, a])
     img = Image.fromarray((out * 255 + 0.5).astype(np.uint8), "RGBA")
-    if it["rot"]:
-        img = img.rotate(it["rot"], expand=True, resample=Image.BICUBIC)
+    if rot:
+        img = img.rotate(rot, expand=True, resample=Image.BICUBIC)
     # Trim to the item's bounds.
     bbox = img.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
     return img.crop(bbox), gains
