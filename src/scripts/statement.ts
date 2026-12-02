@@ -1,17 +1,14 @@
 /**
- * "What we do" statement: words light up in order as you scroll, and grey
- * back out in reverse when you scroll up.
- *  - >= 768px: the section is pinned (ScrollTrigger, start "top top",
- *    end "+=110%"); lit words = round(progress * count * 1.15), clamped.
- *  - < 768px: no pin; progress = clamp((vh*0.85 - rect.top) / (rect.height + vh*0.5), 0, 1),
- *    updated on scroll via requestAnimationFrame.
- *  - prefers-reduced-motion: all words lit, no pin.
+ * "What we do" statement, a compact block just under the hero (no pin).
+ * Words light up in order as the paragraph scrolls through the viewport and
+ * grey back out in reverse on the way up:
+ *   progress = clamp((vh*0.85 - rect.top) / (rect.height + vh*0.5), 0, 1)
+ *   lit words = round(progress * count * 1.15), clamped
+ * Updated on scroll via requestAnimationFrame (Lenis drives window scroll, so
+ * the native scroll event still fires).
+ * prefers-reduced-motion / no JS: every word lit.
  */
-import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { site } from '../content/site';
-
-gsap.registerPlugin(ScrollTrigger);
 
 const section = document.querySelector<HTMLElement>('[data-statement]');
 const text = section?.querySelector<HTMLElement>('[data-statement-text]');
@@ -33,42 +30,18 @@ if (section && text && words.length && !reduced) {
     lit = next;
   };
 
-  const mm = gsap.matchMedia();
-
-  mm.add('(min-width: 768px)', () => {
-    const st = ScrollTrigger.create({
-      trigger: section,
-      start: 'top top',
-      end: site.about.pinEnd,
-      pin: true,
-      pinSpacing: true,
-      onUpdate: (self) => setProgress(self.progress),
-      onRefresh: (self) => setProgress(self.progress),
-    });
-    return () => st.kill();
-  });
-
-  mm.add('(max-width: 767.98px)', () => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const r = text.getBoundingClientRect();
-      const vh = window.innerHeight;
-      setProgress(Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (r.height + vh * 0.5))));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    update();
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      cancelAnimationFrame(raf);
-    };
-  });
-
-  // Fonts change the paragraph's height: re-measure pins once they're in.
-  document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  let raf = 0;
+  const update = () => {
+    raf = 0;
+    const r = text.getBoundingClientRect();
+    const vh = window.innerHeight;
+    setProgress(Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (r.height + vh * 0.5))));
+  };
+  const schedule = () => {
+    if (!raf) raf = requestAnimationFrame(update);
+  };
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  document.fonts?.ready.then(schedule);
+  update();
 }

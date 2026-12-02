@@ -66,8 +66,7 @@ export const site = {
     text: "Hiring a developer means a full salary. We're the software team you call instead, building the websites, apps, automations and AI agents that win customers and give your team hours back.",
     /** Words in this phrase light up in the accent colour. */
     accent: 'software team',
-    /** Desktop pin length (ScrollTrigger end) and how early the last word lights. */
-    pinEnd: '+=110%',
+    /** How early the last word lights (lit = round(progress * words * lightAhead)). */
     lightAhead: 1.15,
   },
 
