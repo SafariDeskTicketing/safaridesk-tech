@@ -1,6 +1,6 @@
 ---
 /**
- * "What we do" statement: a compact block just under the hero (no pin). Each word is its own span and
+ * "What we do" statement: its own stage under the hero (tall, no pin). Each word is its own span and
  * lights up with scroll (src/scripts/statement.ts). Screen readers get the
  * sentence once, as normal text; the word spans are aria-hidden.
  * Without JS or with reduced motion, every word is lit.
@@ -42,11 +42,20 @@ const isAccent = (i: number) => accentAt >= 0 && i >= accentAt && i < accentAt +
   .statement__inner {
     max-width: 1024px;
     margin-inline: auto;
-    padding: 64px 24px 80px;
+    padding: 96px 24px 112px;
   }
   @media (min-width: 768px) {
+    /* Its own stage without pinning: most of a screen tall, paragraph centred,
+       so it gets the viewport to itself as you scroll past. */
+    .statement {
+      display: flex;
+      align-items: center;
+      min-height: 80vh;
+      min-height: 80svh;
+    }
     .statement__inner {
-      padding-block: 104px 120px;
+      width: 100%;
+      padding-block: 112px;
     }
   }
 
