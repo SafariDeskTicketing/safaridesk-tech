@@ -1,0 +1,97 @@
+---
+/**
+ * "What we do" statement, right after the hero. Each word is its own span and
+ * lights up with scroll (src/scripts/statement.ts). Screen readers get the
+ * sentence once, as normal text; the word spans are aria-hidden.
+ * Without JS or with reduced motion, every word is lit.
+ */
+import { site } from '../content/site';
+
+const { id, eyebrow, text, accent } = site.about;
+const words = text.split(' ');
+const accentWords = accent.split(' ');
+const accentAt = words.findIndex((_, i) =>
+  accentWords.every((a, j) => words[i + j]?.replace(/[^\w'’-]/g, '') === a),
+);
+const isAccent = (i: number) => accentAt >= 0 && i >= accentAt && i < accentAt + accentWords.length;
+---
+
+<section id={id} class="statement" aria-labelledby={`${id}-title`} data-statement>
+  <div class="statement__inner">
+    <h2 id={`${id}-title`} class="statement__eyebrow">{eyebrow}</h2>
+    <p class="statement__text" data-statement-text>
+      <span class="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {
+          words.map((word, i) => (
+            <span class:list={['sw', isAccent(i) && 'sw--accent']} data-sw>
+              {i < words.length - 1 ? `${word} ` : word}
+            </span>
+          ))
+        }
+      </span>
+    </p>
+  </div>
+</section>
+
+<style>
+  .statement {
+    background: var(--c-hero-bg);
+  }
+  .statement__inner {
+    max-width: 1024px;
+    margin-inline: auto;
+    padding: 80px 24px;
+  }
+  @media (min-width: 768px) {
+    /* Pinned on desktop: fill the viewport so the paragraph sits centred. */
+    .statement {
+      display: flex;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100svh;
+    }
+    .statement__inner {
+      width: 100%;
+      padding-block: 128px;
+    }
+  }
+
+  .statement__eyebrow {
+    margin: 0 0 24px;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 3px;
+    color: var(--c-statement-accent);
+  }
+
+  .statement__text {
+    margin: 0;
+    font-weight: 600;
+    font-size: clamp(1.9rem, 4.4vw, 3.4rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    text-align: left;
+  }
+
+  /* Default (no JS / reduced motion): fully lit. */
+  .sw {
+    color: var(--c-statement-lit);
+    transition: color 0.35s ease;
+  }
+  .sw--accent {
+    color: var(--c-statement-accent);
+  }
+  /* With the scroll effect on, words start unlit and light up in order. */
+  :global(.statement.is-animated) .sw {
+    color: var(--c-statement-unlit);
+  }
+  :global(.statement.is-animated) .sw.is-lit {
+    color: var(--c-statement-lit);
+  }
+  :global(.statement.is-animated) .sw--accent.is-lit {
+    color: var(--c-statement-accent);
+  }
+</style>
