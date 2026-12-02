@@ -1,0 +1,140 @@
+---
+import { site } from '../../content/site';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+
+const s = site.services;
+---
+
+<section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-reveal-group>
+  <div class="s-container">
+    <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} />
+    <ul class="svc-grid" role="list">
+      {
+        s.items.map((item) => (
+          <li class="s-card svc" data-reveal-card>
+            <div class="svc__top">
+              <span class="svc__label">{item.label}</span>
+              <span class="svc__chip">
+                <Icon name={item.icon} size={18} />
+              </span>
+            </div>
+            <h3 class="svc__title">{item.title}</h3>
+            <p class="svc__text">{item.text}</p>
+            <div class="svc__foot">
+              <ul class="svc__tags" role="list" aria-label="Examples">
+                {item.tags.map((t) => (
+                  <li class="s-pill">{t}</li>
+                ))}
+              </ul>
+              <span class="svc__arrow">
+                <Icon name="arrow-right" size={18} />
+              </span>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .svc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) {
+    .svc-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1024px) {
+    .svc-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  .svc {
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+    transition: border-color 250ms var(--s-ease);
+  }
+  .svc__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .svc__label {
+    font-weight: 500;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    color: var(--s-label);
+  }
+  .svc__chip {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid var(--s-border);
+    background: #fff;
+    color: var(--s-ink);
+    transition:
+      background-color 250ms var(--s-ease),
+      border-color 250ms var(--s-ease),
+      color 250ms var(--s-ease);
+  }
+  .svc__title {
+    margin: 0 0 10px;
+    font-weight: 600;
+    font-size: 20px;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .svc__text {
+    margin: 0 0 24px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--s-body);
+  }
+  .svc__foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+  }
+  .svc__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .svc__arrow {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 26px;
+    color: var(--s-ink);
+    transition: transform 250ms var(--s-ease);
+  }
+  .svc:hover {
+    border-color: rgba(18, 161, 80, 0.45);
+  }
+  .svc:hover .svc__chip {
+    background: var(--s-green);
+    border-color: var(--s-green);
+    color: #fff;
+  }
+  .svc:hover .svc__arrow {
+    transform: translateX(4px);
+  }
+</style>

@@ -16,6 +16,7 @@ type Quad = [number, number, number, number];
 
 export const site = {
   name: 'SafariDesk Tech',
+  location: 'Washington, D.C.',
 
   seo: {
     title: 'SafariDesk Tech | Outsourced Software Development for Small Businesses',
@@ -50,11 +51,13 @@ export const site = {
     links: [
       { label: 'Home', href: '#top' },
       { label: 'Services', href: '#services' },
+      // '#work' resolves to #results, else #clients; the link is dropped in
+      // production while neither has published items (see src/content/visible.ts).
       { label: 'Our Work', href: '#work' },
       { label: 'Process', href: '#process' },
       { label: 'Contact', href: '#contact' },
     ],
-    // TODO: replace with the real profile and inbox before launch.
+    // PLACEHOLDER: replace with the real LinkedIn profile and inbox before launch.
     linkedin: 'https://www.linkedin.com/',
     email: 'hello@example.com',
   },
@@ -164,14 +167,150 @@ export const site = {
     parallax: { text: 15, button: 20 },
   },
 
-  sections: [
-    { id: 'services', label: 'Services' },
-    { id: 'work', label: 'Our work' },
-    { id: 'process', label: 'Process' },
-    { id: 'pricing', label: 'Pricing' },
-    { id: 'faq', label: 'FAQ' },
-    { id: 'contact', label: 'Contact' },
-  ],
+  /* ------------------------------------------------------------------
+   * Sections after the hero. Copy from "SafaDesk Tech Positioning & Website
+   * Brief" (1 Dec 2026). Lines marked CONFIRM or PLACEHOLDER need Dev's input.
+   * ------------------------------------------------------------------ */
+
+  services: {
+    id: 'services',
+    eyebrow: 'Services',
+    title: { before: "Everything you'd hire a developer for, ", accent: 'under one roof.', after: '' },
+    items: [
+      { label: '01 / build', icon: 'monitor', title: 'Websites & redesigns', text: 'New websites, revamps and redesigns of sites and apps that look modern, load fast and bring in customers.', tags: ['Company website rebuild', 'Booking site', 'E-commerce refresh'] },
+      { label: '02 / build', icon: 'code-xml', title: 'Custom software', text: 'Web apps, client portals and internal tools built from scratch around how you work.', tags: ['Client portal', 'Inventory tracker', 'Field-service app'] },
+      { label: '03 / automate', icon: 'workflow', title: 'Workflow automation', text: 'Remove manual data entry and connect your CRM, accounting, e-commerce and email.', tags: ['Lead intake and follow-up', 'Shopify to QuickBooks', 'Automated reports'] },
+      { label: '04 / automate', icon: 'bot', title: 'Custom AI agents', text: 'AI assistants and AI workflows that answer customers, qualify leads, read documents and save staff hours.', tags: ['Website chat assistant', 'Document processing', 'Knowledge assistant'] },
+      // CONFIRM: which open source platforms we support (brief lists Odoo, Nextcloud, n8n, Metabase).
+      { label: '05 / host', icon: 'server', title: 'Open-source setup & hosting', text: 'Proven open source tools set up, customized and hosted for you as a lower-cost alternative to expensive subscriptions.', tags: ['Odoo', 'Nextcloud', 'n8n'] },
+      { label: '06 / support', icon: 'life-buoy', title: 'Training & support', text: 'We train your team on what we build and stay on for updates, fixes and improvements.', tags: ['Admin training', 'Monthly support plan', 'Written guides'] },
+    ],
+  },
+
+  /** Results: hidden in production until at least one item is published
+   *  (real client, real number, permission to name or describe them). */
+  results: {
+    id: 'results',
+    eyebrow: 'Results',
+    title: { before: 'Work that ', accent: 'pays for itself.', after: '' },
+    subline: 'A few projects and what changed for the business.',
+    items: [
+      // PLACEHOLDER: needs real client data. Never publish invented numbers.
+      { published: false, industry: '[Industry]', headline: 'Cut CRM costs [X]%', before: '[Company], a [industry] firm, was paying $[X] a month for a CRM.', did: 'We moved them to a customized CRM we host.', after: 'They now pay $[Y] a month with the same features.' },
+      { published: false, industry: 'Landscaping', headline: 'Stopped missing leads', before: '[Landscaping company] was losing jobs to missed calls and slow replies.', did: 'Our AI assistant now answers calls and texts 24/7 and books estimates.', after: 'Result: [X]% more leads converted / [X] more jobs a month.' },
+      { published: false, industry: '[Industry]', headline: 'Saved [X] hours a week', before: '[Company] was re-typing orders into their accounting system by hand.', did: 'We automated it end to end.', after: 'The team got [X] hours back every week.' },
+    ],
+  },
+
+  process: {
+    id: 'process',
+    eyebrow: 'How we work',
+    title: { before: 'From first call to launch in ', accent: 'four clear steps.', after: '' },
+    steps: [
+      { icon: 'message-square', title: 'Tell us the project', text: 'Book a free intro call and walk us through what you need.' },
+      { icon: 'clipboard-list', title: 'Get a clear plan', text: 'We send a scope, timeline and quote. No surprises.' },
+      { icon: 'hammer', title: 'We build it', text: 'Regular check-ins and demos so you see progress as it happens.' },
+      { icon: 'rocket', title: 'Launch and support', text: 'We launch, train your team and stay on for support.' },
+    ],
+  },
+
+  why: {
+    id: 'why',
+    eyebrow: 'Why SafariDesk',
+    title: { before: 'A full team, ', accent: 'without the full-time cost.', after: '' },
+    values: [
+      { icon: 'piggy-bank', title: 'Costs less than a hire', text: 'Pay for projects, not a full-time salary, benefits and recruiting.' },
+      { icon: 'users', title: 'A full team of skills', text: 'Web, software, automation and AI from one place.' },
+      { icon: 'trending-up', title: 'Scales with you', text: 'Bring one project, or keep us on monthly as your go-to tech team.' },
+      { icon: 'shield-check', title: "We don't disappear", text: 'Clear updates during the build, support and training after launch.' },
+    ],
+    table: {
+      columns: ['Hire in-house', 'Freelancer', 'SafariDesk Tech'],
+      rows: [
+        { label: 'Cost', cells: ['Full salary, benefits, equipment', 'Hourly, varies', 'Per project or flat monthly plan'] },
+        { label: 'Time to start', cells: ['Months of recruiting', 'Days to weeks', 'Days after the intro call'] },
+        { label: 'Skills', cells: ["One person's skill set", "One person's skill set", 'Web, software, automation and AI'] },
+        { label: 'Reliability', cells: ['Depends on retention', 'Hit-or-miss', 'Dedicated partner with support after launch'] },
+        { label: 'When work slows down', cells: ['Still paying', 'Gone', 'Pause or scale down'] },
+      ],
+    },
+  },
+
+  pricing: {
+    id: 'pricing',
+    eyebrow: 'Ways to work with us',
+    title: { before: 'Start small, ', accent: 'or keep us on.', after: '' },
+    // Included items are split from the brief's one-line "What's included".
+    offers: [
+      { label: 'Sprint', title: 'Quick-win sprint', text: 'One automation or AI workflow, live fast, to prove value.', items: ['One automation or AI workflow', 'Live fast, to prove the value', 'Scoped and quoted after the intro call', 'Support after launch'], timeline: '2 to 4 weeks', featured: false, badge: '' },
+      { label: 'Monthly plan', title: 'Ongoing tech partner', text: 'The replacement for an in-house developer, on a monthly plan.', items: ['Updates and fixes', 'New features', 'Hosting', 'Training for your team', 'Web, software, automation and AI from one place'], timeline: 'Monthly', featured: true, badge: 'Replaces a full-time hire' },
+      { label: 'Project', title: 'One-off project', text: 'A website, redesign, app, integration, automation or AI agent.', items: ['Scoped and quoted up front', 'Websites, redesigns and apps', 'Integrations, automations and AI agents', 'Delivered and launched', 'Support after launch'], timeline: '2 to 12 weeks', featured: false, badge: '' },
+    ],
+    cta: { label: 'Book an intro call', href: '#contact' },
+    note: 'Every project is scoped and priced after a free introductory call.',
+  },
+
+  /** Clients: hidden in production until at least one logo or project is
+   *  published (with the client's permission). Never ship invented clients. */
+  clients: {
+    id: 'clients',
+    eyebrow: 'Clients',
+    title: { before: "Companies we've ", accent: 'worked with.', after: '' },
+    subline: 'SafariDesk Tech is a Washington, D.C.-based software partner serving teams locally, across the US and worldwide.',
+    // PLACEHOLDER: Dev to supply names and logo permission (logo files in /public/clients/).
+    logos: [
+      { published: false, name: 'Client 1', initials: 'C1', src: '' },
+      { published: false, name: 'Client 2', initials: 'C2', src: '' },
+      { published: false, name: 'Client 3', initials: 'C3', src: '' },
+      { published: false, name: 'Client 4', initials: 'C4', src: '' },
+      { published: false, name: 'Client 5', initials: 'C5', src: '' },
+      { published: false, name: 'Client 6', initials: 'C6', src: '' },
+    ],
+    // PLACEHOLDER: Dev to supply projects 1 to 6.
+    projects: [
+      { published: false, industry: '[Industry]', name: 'Client portal for a [industry] firm', problem: 'Intake ran on email and spreadsheets.', built: 'A self-service portal connected to their CRM.', tech: ['[Platform]', '[CRM]'], result: '' },
+      { published: false, industry: '[Industry]', name: '[Project name]', problem: '[One-line problem]', built: '[What we built]', tech: ['[Tech]', '[Platform]'], result: '[Result, if available]' },
+      { published: false, industry: '[Industry]', name: '[Project name]', problem: '[One-line problem]', built: '[What we built]', tech: ['[Tech]', '[Platform]'], result: '' },
+    ],
+  },
+
+  faq: {
+    id: 'faq',
+    eyebrow: 'FAQ',
+    title: { before: 'Questions, ', accent: 'answered.', after: '' },
+    items: [
+      { q: 'What kinds of projects do you take on?', a: 'Anything software: websites and redesigns, custom apps and portals, automations, integrations, AI agents, and setting up or hosting tools.' },
+      { q: 'Why not just hire a developer?', a: "A full-time hire costs a salary and benefits even when there's no project. With us you pay for the work you need and get a wider range of skills." },
+      { q: 'What size businesses do you work with?', a: 'Small and mid-sized teams, in the D.C. area, across the US and worldwide.' },
+      { q: 'How much does a project cost?', a: 'It depends on scope. After a free intro call we send a clear quote before any work starts.' },
+      // CONFIRM: timelines (the brief marks this answer [confirm]).
+      { q: 'How fast can we start?', a: 'Usually within days of the intro call. Small projects take 2 to 4 weeks; larger builds 4 to 12 weeks.' },
+      { q: 'Do we own what you build?', a: 'Yes. The code, content and data are yours.' },
+      { q: 'What happens after launch?', a: 'You can run it yourselves, or keep us on a monthly plan for updates, hosting, fixes and new features.' },
+    ],
+    more: { label: 'Still unsure? Book a free call', href: '#contact' },
+  },
+
+  contact: {
+    id: 'contact',
+    tagline: 'Your software team, without hiring in-house.',
+    reach: 'Washington, D.C. · US-wide · remote',
+    eyebrow: 'Get started',
+    title: { before: "Let's find the ", accent: "hours you're losing.", after: '' },
+    text: "Tell us what you'd like to fix, then pick a time for a free 30-minute call.",
+    teamSizes: ['1–10', '11–50', '51–250', '250+'],
+    submit: 'Send and book a call',
+    success: 'Thanks, we have your message. Pick a time for your free 30-minute call below.',
+    bookingPending: "Booking link coming soon. We'll email you to set a time.",
+  },
+
+  footer: {
+    chips: ['Taking new projects', 'Free intro call', 'Washington, D.C. / US / remote'],
+    legal: [
+      { label: 'Privacy policy', href: '/privacy' },
+      { label: 'Terms', href: '/terms' },
+    ],
+  },
 };
 
 export type HeroProp = {

@@ -1,0 +1,129 @@
+---
+/**
+ * Results. Only rendered when something ships (see visible.ts): in production
+ * that means published items only; in dev all items, placeholders badged.
+ * A number in a published headline counts up from 0 when scrolled into view.
+ */
+import { site } from '../../content/site';
+import { resultItems, isDev } from '../../content/visible';
+import SectionHeader from '../ui/SectionHeader.astro';
+import Icon from '../ui/Icon.astro';
+
+const s = site.results;
+const parts = (headline: string, published: boolean) => {
+  const m = published ? headline.match(/^(.*?)(\d+(?:\.\d+)?)(.*)$/) : null;
+  return m ? { pre: m[1], num: m[2], post: m[3] } : null;
+};
+---
+
+<section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-reveal-group>
+  <div class="s-container">
+    <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} subline={s.subline} />
+    <ul class="res-grid" role="list">
+      {
+        resultItems.map((r) => {
+          const p = parts(r.headline, r.published);
+          return (
+            <li class="res" data-reveal-card>
+              {isDev && !r.published && <span class="s-placeholder">PLACEHOLDER: needs real client data</span>}
+              <div class="res__shot" aria-hidden="true">
+                <Icon name="image" size={20} />
+                <span>screenshot</span>
+              </div>
+              <div class="res__body">
+                <p class="res__tag">{r.industry}</p>
+                <h3 class="res__headline">
+                  {p ? (
+                    <>
+                      {p.pre}
+                      <span data-count={p.num}>{p.num}</span>
+                      {p.post}
+                    </>
+                  ) : (
+                    r.headline
+                  )}
+                </h3>
+                <p class="res__line">{r.before}</p>
+                <p class="res__line">{r.did}</p>
+                <p class="res__line res__line--after">{r.after}</p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .res-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 1024px) {
+    .res-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .res-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .res {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--s-border);
+    border-radius: 16px;
+  }
+  .res__shot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 200px;
+    background: #ececec;
+    color: rgba(21, 21, 21, 0.45);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+  .res__body {
+    padding: 24px 24px 28px;
+  }
+  .res__tag {
+    margin: 0 0 10px;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--s-green);
+  }
+  .res__headline {
+    margin: 0 0 14px;
+    font-family: var(--font-montserrat);
+    font-weight: 800;
+    font-size: clamp(28px, 2.6vw, 34px);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--s-ink);
+  }
+  .res__line {
+    margin: 0 0 6px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--s-body);
+  }
+  .res__line--after {
+    color: var(--s-ink);
+    font-weight: 500;
+  }
+</style>
