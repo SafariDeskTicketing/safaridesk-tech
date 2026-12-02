@@ -1,173 +1,94 @@
 ---
 /**
- * Clients and projects. Only rendered when something ships (see visible.ts):
- * production shows published items only; dev shows placeholders, badged.
+ * "Trusted by" logo rows: one centred line, then logos in rows of 4 (2 on
+ * phones), greyscale at 55% until hovered. Only rendered when a logo is
+ * published (see visible.ts); in dev, unpublished names stand in as grey
+ * wordmarks so the rows can be judged.
  */
 import { site } from '../../content/site';
-import { clientLogos, clientProjects, isDev } from '../../content/visible';
-import SectionHeader from '../ui/SectionHeader.astro';
-import Icon from '../ui/Icon.astro';
+import { clientLogos } from '../../content/visible';
+import SplitHeading from '../ui/SplitHeading.astro';
 
 const s = site.clients;
 ---
 
-<section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-s-section>
-  <div class="s-container">
-    <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} tagline={s.tagline} subline={s.subline} />
-
-    {
-      clientLogos.length > 0 && (
-        <ul class="logos" role="list" aria-label="Client logos">
-          {clientLogos.map((l) => (
-            <li class="s-paper logo-tile" data-s-card title={l.name}>
-              {l.src ? <img src={l.src} alt={l.name} loading="lazy" decoding="async" /> : <span class="logo-tile__initials">{l.initials}</span>}
-              {isDev && !l.published && <span class="logo-tile__ph">PH</span>}
-            </li>
-          ))}
-        </ul>
-      )
-    }
-
-    {
-      clientProjects.length > 0 && (
-        <ul class="proj-grid" role="list">
-          {clientProjects.map((p) => (
-            <li class="s-paper s-paper--hover proj" data-s-card>
-              {isDev && !p.published && <span class="s-placeholder">PLACEHOLDER</span>}
-              <div class="proj__shot" aria-hidden="true">
-                <Icon name="image" size={20} stroke-width={1.5} />
-                <span>screenshot</span>
-              </div>
-              <div class="proj__body">
-                <p class="proj__tag">{p.industry}</p>
-                <h3 class="s-item-title">{p.name}</h3>
-                <p class="s-body">{p.problem}</p>
-                <p class="s-body proj__built">{p.built}</p>
-                <ul class="proj__tech" role="list" aria-label="Built with">
-                  {p.tech.map((t) => (
-                    <li class="s-tag">{t}</li>
-                  ))}
-                </ul>
-                {p.result && <p class="proj__result">{p.result}</p>}
-              </div>
-            </li>
-          ))}
-        </ul>
-      )
-    }
+<section id={s.id} class="s-section clients" aria-labelledby={`${s.id}-title`} data-s-section>
+  <div class="s-container clients__container">
+    <SplitHeading id={`${s.id}-title`} class="clients__line" text={s.line} />
+    <ul class="logos" role="list">
+      {
+        clientLogos.map((l) => (
+          <li class="logos__item" data-s-card>
+            {l.src ? (
+              <img src={l.src} alt={l.name} loading="lazy" decoding="async" />
+            ) : (
+              <span class="logos__stand-in">{l.name}</span>
+            )}
+          </li>
+        ))
+      }
+    </ul>
   </div>
 </section>
 
 <style>
-  .logos {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
+  .clients__container {
+    padding-block: 72px;
+  }
+  @media (min-width: 768px) {
+    .clients__container {
+      padding-block: 100px 120px;
+    }
+  }
+  /* Rendered by SplitHeading, so reach it with :global. */
+  .clients__container :global(.clients__line) {
     margin: 0 0 56px;
-    padding: 0;
-    list-style: none;
+    text-align: center;
+    font-weight: 400;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--s-ink);
   }
-  .logo-tile {
-    position: relative;
+  .logos {
     display: grid;
-    place-items: center;
-    width: 80px;
-    height: 80px;
-  }
-  .logo-tile img {
-    max-width: 70%;
-    max-height: 70%;
-    filter: grayscale(1);
-    opacity: 0.6;
-    transition:
-      filter 250ms ease,
-      opacity 250ms ease;
-  }
-  .logo-tile:hover img {
-    filter: none;
-    opacity: 1;
-  }
-  .logo-tile__initials {
-    font-family: var(--font-montserrat);
-    font-weight: 800;
-    font-size: 16px;
-    color: rgba(51, 51, 51, 0.6);
-  }
-  .logo-tile__ph {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    padding: 2px 5px;
-    border-radius: 4px;
-    background: #b42318;
-    color: #fff;
-    font-size: 9px;
-    font-weight: 600;
-  }
-  .proj-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 28px;
-    margin: 0;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 48px 32px;
+    max-width: 1100px;
+    margin: 0 auto;
     padding: 0;
     list-style: none;
   }
   @media (min-width: 768px) {
-    .proj-grid {
-      grid-template-columns: repeat(2, 1fr);
+    .logos {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 60px;
     }
   }
-  @media (min-width: 1024px) {
-    .proj-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
+  .logos__item {
+    display: grid;
+    place-items: center;
+    min-height: 32px;
+    filter: grayscale(1);
+    opacity: 0.55;
+    transition:
+      filter 300ms ease,
+      opacity 300ms ease;
   }
-  .proj {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+  .logos__item:hover {
+    filter: none;
+    opacity: 1;
   }
-  .proj__shot {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 200px;
-    background: #ededed;
-    color: rgba(51, 51, 51, 0.45);
-    font-size: 11px;
-    font-weight: 500;
+  .logos__item img {
+    display: block;
+    max-height: 32px;
+    width: auto;
+    max-width: 100%;
   }
-  .proj__body {
-    padding: 26px 26px 30px;
-  }
-  .proj__tag {
-    margin: 0 0 12px;
-    font-weight: 600;
-    font-size: 11px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--s-green);
-  }
-  .proj__built {
-    margin-top: 6px !important;
-    color: var(--s-ink) !important;
-  }
-  .proj__tech {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin: 16px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .proj__result {
-    margin: 14px 0 0;
-    font-weight: 600;
-    font-size: 15px;
-    color: var(--s-green);
+  .logos__stand-in {
+    font-family: var(--font-montserrat);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.03em;
+    color: var(--s-ink);
   }
 </style>

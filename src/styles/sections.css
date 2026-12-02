@@ -74,6 +74,18 @@
   .s-accent {
     color: var(--s-green);
   }
+  /* Word mask for the H2 reveal: the clip box gets a little room below the
+     baseline so descenders (g, q, y) aren't cut at line-height 1.05. */
+  .wm {
+    display: inline-block;
+    overflow: clip;
+    vertical-align: bottom;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+  .wm__i {
+    display: inline-block;
+  }
   .s-accent--blue {
     color: var(--s-blue);
   }

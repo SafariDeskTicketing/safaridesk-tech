@@ -1,14 +1,16 @@
 /**
- * "What we do" statement, a compact block just under the hero (no pin).
- * Words light up in order as the paragraph scrolls through the viewport and
- * grey back out in reverse on the way up:
- *   progress = clamp((vh*0.85 - rect.top) / (rect.height + vh*0.5), 0, 1)
- *   lit words = round(progress * count * 1.15), clamped
- * Updated on scroll via requestAnimationFrame (Lenis drives window scroll, so
- * the native scroll event still fires).
- * prefers-reduced-motion / no JS: every word lit.
+ * "What we do" statement, just under the hero. Words light up in order as you
+ * scroll and grey back out in reverse on the way up.
+ *  - from 768px the stage pins for "+=70%" while the last words light
+ *  - phones: no pin, the words light as the paragraph scrolls through
+ *   lit words = round(progress * count * lightAhead), clamped
+ * prefers-reduced-motion / no JS: every word lit, no pin.
  */
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { site } from '../content/site';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const section = document.querySelector<HTMLElement>('[data-statement]');
 const text = section?.querySelector<HTMLElement>('[data-statement-text]');
@@ -30,18 +32,32 @@ if (section && text && words.length && !reduced) {
     lit = next;
   };
 
-  let raf = 0;
-  const update = () => {
-    raf = 0;
-    const r = text.getBoundingClientRect();
-    const vh = window.innerHeight;
-    setProgress(Math.max(0, Math.min(1, (vh * 0.85 - r.top) / (r.height + vh * 0.5))));
-  };
-  const schedule = () => {
-    if (!raf) raf = requestAnimationFrame(update);
-  };
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule);
-  document.fonts?.ready.then(schedule);
-  update();
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 768px)', () => {
+    section.classList.add('is-pinned');
+    const pin = ScrollTrigger.create({ trigger: section, start: 'top top', end: '+=70%', pin: true, pinSpacing: true });
+    // Lighting starts as the paragraph comes into view and ends with the pin.
+    const light = ScrollTrigger.create({
+      trigger: section,
+      start: 'top 30%',
+      end: () => pin.end,
+      onUpdate: (self) => setProgress(self.progress),
+      onRefresh: (self) => setProgress(self.progress),
+    });
+    return () => {
+      pin.kill();
+      light.kill();
+      section.classList.remove('is-pinned');
+    };
+  });
+  mm.add('(max-width: 767.98px)', () => {
+    const light = ScrollTrigger.create({
+      trigger: text,
+      start: 'top 85%',
+      end: 'bottom 35%',
+      onUpdate: (self) => setProgress(self.progress),
+      onRefresh: (self) => setProgress(self.progress),
+    });
+    return () => light.kill();
+  });
 }

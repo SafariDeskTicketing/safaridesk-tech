@@ -1,13 +1,17 @@
 /**
  * Motion for the sections after the hero, in the hero's vocabulary
  * (GSAP + ScrollTrigger, Lenis-synced). See DESIGN.md.
- *  - H2: 3D flip in, like the hero headlines (once, at 75% into view)
+ *  - H2: word-by-word mask reveal (each word slides up out of its own clip),
+ *    once, at 80% into view; the hero keeps its 3D flip
  *  - tagline: flips up 0.15s after its H2
+ *  - What we build: rows darken and expand as they cross 70% of the viewport
+ *  - Selected work: the black panel scales 0.94 to 1 and its corners ease
+ *    48 to 24 as it comes up; a "View" bubble follows the pointer on tiles
  *  - cards: dropped onto the desk (y -40, random ±3deg), 0.07s stagger, once
  *  - desk props: fly in from their edge, then drift with scroll (parallax)
  *  - How it works: the pencil travels along the track and the green line draws
  *    behind its tip; pinned with lighting steps from 1024px. Reversible.
- *  - Results numbers count up; FAQ accordion (one open at a time)
+ *  - FAQ accordion (one open at a time)
  * prefers-reduced-motion: no motion, no pin; everything in its final state.
  */
 import { gsap } from 'gsap';
@@ -20,18 +24,128 @@ const pinMq = window.matchMedia('(min-width: 1024px)');
 const TP = 600; // transformPerspective, as in the hero
 const settle = 'transform,translate,rotate,scale,opacity,visibility';
 
-/* ---------- Headers ---------- */
+/* ---------- Headings: word mask reveal ---------- */
 if (!reduced) {
-  document.querySelectorAll<HTMLElement>('[data-s-header]').forEach((header) => {
-    const eyebrow = header.querySelector('[data-s-eyebrow]');
-    const h2 = header.querySelector('[data-s-h2]');
-    const taglines = header.querySelectorAll('[data-s-tagline]');
-    gsap
-      .timeline({ scrollTrigger: { trigger: header, start: 'top 75%', once: true } })
-      .from(eyebrow, { y: -12, autoAlpha: 0, duration: 0.8, ease: 'power3.out' }, 0)
-      .from(h2, { y: -30, scale: 1.4, rotationX: -45, autoAlpha: 0, transformPerspective: TP, duration: 1.2, ease: 'power4.out', clearProps: settle }, 0)
-      .from(taglines, { y: 30, rotationX: 45, autoAlpha: 0, transformPerspective: TP, duration: 1.2, ease: 'power4.out', stagger: 0.1, clearProps: settle }, 0.15);
+  document.querySelectorAll<HTMLElement>('[data-s-h2]').forEach((h2) => {
+    const header = h2.closest<HTMLElement>('[data-s-header]');
+    const tl = gsap
+      .timeline({ scrollTrigger: { trigger: h2, start: 'top 80%', once: true } })
+      .from(h2.querySelectorAll('[data-wm]'), { yPercent: 110, duration: 0.9, ease: 'power4.out', stagger: 0.06, clearProps: 'transform' }, 0);
+    if (header) {
+      tl.from(header.querySelector('[data-s-eyebrow]'), { y: -12, autoAlpha: 0, duration: 0.8, ease: 'power3.out' }, 0).from(
+        header.querySelectorAll('[data-s-tagline]'),
+        { y: 30, rotationX: 45, autoAlpha: 0, transformPerspective: TP, duration: 1.2, ease: 'power4.out', stagger: 0.1, clearProps: settle },
+        0.15,
+      );
+    }
   });
+}
+
+/* ---------- What we build: the stack ---------- */
+const stack = document.querySelector<HTMLElement>('[data-stack]');
+let reserveStack = () => {};
+if (stack) {
+  const rows = [...stack.querySelectorAll<HTMLElement>('[data-srow]')];
+  if (reduced) {
+    rows.forEach((r) => r.classList.add('is-active')); // expanded (CSS default) and dark
+  } else {
+    const desk = window.matchMedia('(min-width: 768px)'); // phones: always expanded
+    const state = new Map<HTMLElement, boolean>();
+    const body = (r: HTMLElement) => r.querySelector<HTMLElement>('[data-srow-body]')!;
+
+    // The stack always reserves its fully expanded height, so rows opening
+    // and closing never move anything below it (no layout jump, and the
+    // ScrollTriggers further down keep their positions).
+    reserveStack = () => {
+      if (!desk.matches) {
+        stack.style.minHeight = '';
+        return;
+      }
+      const gap = parseFloat(getComputedStyle(stack).rowGap) || 0;
+      const total = rows.reduce((t, r) => {
+        const b = body(r);
+        return t + r.offsetHeight - b.offsetHeight + (b.firstElementChild as HTMLElement).offsetHeight;
+      }, gap * (rows.length - 1));
+      stack.style.minHeight = `${Math.ceil(total)}px`;
+    };
+
+    const set = (r: HTMLElement, on: boolean, instant: boolean) => {
+      if (state.get(r) === on) return;
+      state.set(r, on);
+      r.classList.toggle('is-active', on);
+      if (!desk.matches) return;
+      gsap.to(body(r), { height: on ? 'auto' : 0, duration: instant ? 0 : 0.7, ease: 'power3.out', overwrite: true });
+    };
+    // A row is active once its top is above 70% of the viewport.
+    const check = (instant = false) => {
+      const line = window.innerHeight * 0.7;
+      rows.forEach((r) => set(r, r.getBoundingClientRect().top < line, instant));
+    };
+    const layout = () => {
+      rows.forEach((r) => {
+        gsap.killTweensOf(body(r));
+        gsap.set(body(r), { height: desk.matches && !state.get(r) ? 0 : 'auto' });
+      });
+      reserveStack();
+    };
+
+    check(true);
+    layout();
+    let raf = 0;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!raf) raf = requestAnimationFrame(() => ((raf = 0), check()));
+      },
+      { passive: true },
+    );
+    desk.addEventListener('change', () => {
+      layout();
+      ScrollTrigger.refresh();
+    });
+    window.addEventListener('resize', () => reserveStack());
+  }
+}
+
+/* ---------- Selected work: the panel rises ---------- */
+const panel = document.querySelector<HTMLElement>('[data-work-panel]');
+if (panel && !reduced) {
+  const r0 = () => (window.innerWidth < 768 ? 28 : 48);
+  const r1 = () => (window.innerWidth < 768 ? 16 : 24);
+  gsap.fromTo(
+    panel,
+    { scale: 0.94, borderTopLeftRadius: r0, borderTopRightRadius: r0 },
+    {
+      scale: 1, borderTopLeftRadius: r1, borderTopRightRadius: r1, ease: 'none',
+      scrollTrigger: { trigger: panel, start: 'top bottom', end: 'top 15%', scrub: true, invalidateOnRefresh: true },
+    },
+  );
+}
+const cursor = document.querySelector<HTMLElement>('[data-work-cursor]');
+if (cursor && !reduced && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.45, ease: 'power3' });
+  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.45, ease: 'power3' });
+  let over = false;
+  document.querySelectorAll<HTMLElement>('[data-work-tile]').forEach((tile) => {
+    tile.addEventListener('pointerenter', (e) => {
+      if (!cursor.classList.contains('is-on')) gsap.set(cursor, { x: e.clientX, y: e.clientY });
+      over = true;
+      cursor.classList.add('is-on');
+    });
+    tile.addEventListener('pointerleave', () => {
+      over = false;
+      cursor.classList.remove('is-on');
+    });
+  });
+  window.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!over) return;
+      xTo(e.clientX);
+      yTo(e.clientY);
+    },
+    { passive: true },
+  );
 }
 
 /* ---------- Cards: dropped onto the desk ---------- */
@@ -153,22 +267,6 @@ if (proc) {
   }
 }
 
-/* ---------- Results: count-up ---------- */
-document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
-  const target = Number(el.dataset.count);
-  if (!Number.isFinite(target) || reduced) return;
-  const decimals = (el.dataset.count!.split('.')[1] ?? '').length;
-  const obj = { v: 0 };
-  el.textContent = (0).toFixed(decimals);
-  gsap.to(obj, {
-    v: target,
-    duration: 1.2,
-    ease: 'power2.out',
-    onUpdate: () => (el.textContent = obj.v.toFixed(decimals)),
-    scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-  });
-});
-
 /* ---------- FAQ accordion ---------- */
 const faq = document.querySelector<HTMLElement>('[data-faq]');
 if (faq) {
@@ -191,4 +289,7 @@ if (faq) {
   });
 }
 
-document.fonts?.ready.then(() => ScrollTrigger.refresh());
+document.fonts?.ready.then(() => {
+  reserveStack();
+  ScrollTrigger.refresh();
+});

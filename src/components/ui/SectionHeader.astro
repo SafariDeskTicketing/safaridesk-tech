@@ -2,8 +2,10 @@
 /**
  * Centred section header in the hero's language:
  * eyebrow (nav-link style) → H2 (Montserrat 800, ends with a full stop, one
- * accent word in colour) → letter-spaced tagline → optional subline.
+ * accent word in colour, word-by-word mask reveal) → letter-spaced tagline →
+ * optional subline.
  */
+import SplitHeading from './SplitHeading.astro';
 interface Props {
   id: string;
   eyebrow: string;
@@ -17,9 +19,7 @@ const { id, eyebrow, title, tagline, subline, accentColor = 'green' } = Astro.pr
 
 <header class="s-header" data-s-header>
   <p class="s-eyebrow" data-s-eyebrow>{eyebrow}</p>
-  <h2 id={`${id}-title`} class="s-title" data-s-h2>
-    {title.before}<span class:list={['s-accent', accentColor === 'blue' && 's-accent--blue']}>{title.accent}</span>{title.after}
-  </h2>
+  <SplitHeading id={`${id}-title`} class="s-title" title={title} accentClass={accentColor === 'blue' ? 's-accent s-accent--blue' : 's-accent'} />
   {tagline && <p class="s-tagline" data-s-tagline>{tagline}</p>}
   {subline && <p class="s-subline" data-s-tagline>{subline}</p>}
 </header>

@@ -1,31 +1,25 @@
 /**
- * What actually ships. Results and Clients only appear in production once at
- * least one item is published (real client, real numbers, permission). In dev
- * every item shows, unpublished ones with a PLACEHOLDER badge.
+ * What actually ships. "Selected work" and the client logos only appear in
+ * production once at least one item is published (real client, real numbers,
+ * permission). In dev every item shows so the layout can be judged.
  */
 import { site } from './site';
 
 export const isDev = import.meta.env.DEV;
 
-export const resultItems = site.results.items.filter((i) => isDev || i.published);
-export const showResults = resultItems.length > 0;
+export const workItems = site.work.items.filter((i) => isDev || i.published);
+export const showWork = workItems.length > 0;
 
 export const clientLogos = site.clients.logos.filter((l) => isDev || l.published);
-export const clientProjects = site.clients.projects.filter((p) => isDev || p.published);
-export const showClients = clientLogos.length > 0 || clientProjects.length > 0;
+export const showClients = clientLogos.length > 0;
 
-/** Nav links with "#work" resolved to a section that exists in this build. */
-export const navLinks = site.nav.links.flatMap((l) => {
-  if (l.href !== '#work') return [l];
-  if (showResults) return [{ ...l, href: '#results' }];
-  if (showClients) return [{ ...l, href: '#clients' }];
-  return [];
-});
+/** Nav links; "Our work" only when the Selected work section is rendered. */
+export const navLinks = site.nav.links.filter((l) => l.href !== '#work' || showWork);
 
-/** Footer "Company" links (Results only when it ships). */
+/** Footer "Company" links (Selected work only when it ships). */
 export const companyLinks = [
   { label: 'Services', href: '#services' },
-  ...(showResults ? [{ label: 'Results', href: '#results' }] : []),
+  ...(showWork ? [{ label: 'Selected work', href: '#work' }] : []),
   { label: 'How we work', href: '#process' },
   { label: 'Pricing', href: '#pricing' },
   { label: 'FAQ', href: '#faq' },

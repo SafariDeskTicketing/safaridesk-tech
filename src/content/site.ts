@@ -51,8 +51,8 @@ export const site = {
     links: [
       { label: 'Home', href: '#top' },
       { label: 'Services', href: '#services' },
-      // '#work' resolves to #results, else #clients; the link is dropped in
-      // production while neither has published items (see src/content/visible.ts).
+      // Dropped in production while "Selected work" has no published project
+      // (see src/content/visible.ts).
       { label: 'Our Work', href: '#work' },
       { label: 'Process', href: '#process' },
       { label: 'Contact', href: '#contact' },
@@ -66,7 +66,7 @@ export const site = {
   about: {
     id: 'about',
     eyebrow: 'WHAT WE DO',
-    text: "Hiring a developer means a full salary. We're the software team you call instead, building the websites, apps, automations and AI agents that win customers and give your team hours back.",
+    text: "Skip the hire. We're the software team that builds your websites, apps and automations, and keeps them running.",
     /** Words in this phrase light up in the accent colour. */
     accent: 'software team',
     /** How early the last word lights (lit = round(progress * words * lightAhead)). */
@@ -178,29 +178,30 @@ export const site = {
     title: { before: 'What we ', accent: 'build', after: '.' },
     tagline: 'WEBSITES · SOFTWARE · AUTOMATION · AI',
     items: [
-      { label: '01 / build', icon: 'monitor', title: 'Websites & redesigns', text: 'New websites, revamps and redesigns of sites and apps that look modern, load fast and bring in customers.', tags: ['Company website rebuild', 'Booking site', 'E-commerce refresh'] },
-      { label: '02 / build', icon: 'code-xml', title: 'Custom software', text: 'Web apps, client portals and internal tools built from scratch around how you work.', tags: ['Client portal', 'Inventory tracker', 'Field-service app'] },
-      { label: '03 / automate', icon: 'workflow', title: 'Workflow automation', text: 'Remove manual data entry and connect your CRM, accounting, e-commerce and email.', tags: ['Lead intake and follow-up', 'Shopify to QuickBooks', 'Automated reports'] },
-      { label: '04 / automate', icon: 'bot', title: 'Custom AI agents', text: 'AI assistants and AI workflows that answer customers, qualify leads, read documents and save staff hours.', tags: ['Website chat assistant', 'Document processing', 'Knowledge assistant'] },
+      { label: '01 / build', icon: 'monitor', title: 'Websites & redesigns', prop: 'laptop', text: 'New websites, revamps and redesigns of sites and apps that look modern, load fast and bring in customers. We design it, build it and launch it, then keep it up to date for you.', tags: ['Company website rebuild', 'Booking site', 'E-commerce refresh'] },
+      { label: '02 / build', icon: 'code-xml', title: 'Custom software', prop: 'phone', text: 'Web apps, client portals and internal tools built from scratch around how you work, not the other way round. You own the code, and we stay on to fix and extend it.', tags: ['Client portal', 'Inventory tracker', 'Field-service app'] },
+      { label: '03 / automate', icon: 'workflow', title: 'Workflow automation', prop: 'keyboard', text: 'Remove manual data entry and connect your CRM, accounting, e-commerce and email, so information moves between your tools without anyone re-typing it.', tags: ['Lead intake and follow-up', 'Shopify to QuickBooks', 'Automated reports'] },
+      { label: '04 / automate', icon: 'bot', title: 'Custom AI agents', prop: 'coffee', text: 'AI assistants and AI workflows that answer customers, qualify leads, read documents and save staff hours, built around your own documents and processes.', tags: ['Website chat assistant', 'Document processing', 'Knowledge assistant'] },
       // CONFIRM: which open source platforms we support (brief lists Odoo, Nextcloud, n8n, Metabase).
-      { label: '05 / host', icon: 'server', title: 'Open-source setup & hosting', text: 'Proven open source tools set up, customized and hosted for you as a lower-cost alternative to expensive subscriptions.', tags: ['Odoo', 'Nextcloud', 'n8n'] },
-      { label: '06 / support', icon: 'life-buoy', title: 'Training & support', text: 'We train your team on what we build and stay on for updates, fixes and improvements.', tags: ['Admin training', 'Monthly support plan', 'Written guides'] },
+      { label: '05 / host', icon: 'server', title: 'Open-source setup & hosting', prop: 'glasses', text: 'Proven open source tools set up, customized and hosted for you as a lower-cost alternative to expensive subscriptions. Your data stays yours, and we look after updates and hosting.', tags: ['Odoo', 'Nextcloud', 'n8n'] },
+      { label: '06 / support', icon: 'life-buoy', title: 'Training & support', prop: 'plant', text: 'We train your team on what we build and stay on for updates, fixes and improvements, for a single project or on a monthly plan.', tags: ['Admin training', 'Monthly support plan', 'Written guides'] },
     ],
   },
 
-  /** Results: hidden in production until at least one item is published
-   *  (real client, real number, permission to name or describe them). */
-  results: {
-    id: 'results',
-    eyebrow: 'Results',
-    title: { before: 'Work that ', accent: 'pays off', after: '.' },
-    tagline: 'REAL PROJECTS · REAL NUMBERS',
-    subline: 'A few projects and what changed for the business.',
+  /** Selected work (#work): black panel of project tiles. Not rendered in
+   *  production until at least one project is published (real client, real
+   *  numbers, permission). Captions lead with the result. Never publish
+   *  invented numbers. */
+  work: {
+    id: 'work',
+    title: { before: 'Selected ', accent: 'work', after: '.' },
+    // PLACEHOLDER: needs real projects. image: /public/work/*.webp at 4:5
+    // (e.g. 1000x1250); href: case study or live site, optional.
     items: [
-      // PLACEHOLDER: needs real client data. Never publish invented numbers.
-      { published: false, industry: '[Industry]', headline: 'Cut CRM costs [X]%', before: '[Company], a [industry] firm, was paying $[X] a month for a CRM.', did: 'We moved them to a customized CRM we host.', after: 'They now pay $[Y] a month with the same features.' },
-      { published: false, industry: 'Landscaping', headline: 'Stopped missing leads', before: '[Landscaping company] was losing jobs to missed calls and slow replies.', did: 'Our AI assistant now answers calls and texts 24/7 and books estimates.', after: 'Result: [X]% more leads converted / [X] more jobs a month.' },
-      { published: false, industry: '[Industry]', headline: 'Saved [X] hours a week', before: '[Company] was re-typing orders into their accounting system by hand.', did: 'We automated it end to end.', after: 'The team got [X] hours back every week.' },
+      { published: false, caption: "[Placeholder] Cut a client's CRM bill by [X]% with a self-hosted CRM", image: '', alt: '', href: '' },
+      { published: false, caption: '[Placeholder] [X]% more leads booked by an AI assistant that answers calls 24/7', image: '', alt: '', href: '' },
+      { published: false, caption: '[Placeholder] [X] hours a week back by automating order entry', image: '', alt: '', href: '' },
+      { published: false, caption: '[Placeholder] A client portal that replaced email and spreadsheets', image: '', alt: '', href: '' },
     ],
   },
 
@@ -255,28 +256,22 @@ export const site = {
     note: 'Every project is scoped and priced after a free introductory call.',
   },
 
-  /** Clients: hidden in production until at least one logo or project is
-   *  published (with the client's permission). Never ship invented clients. */
+  /** "Trusted by" logo rows. Not rendered in production until there is at
+   *  least one published logo (with the client's permission). */
   clients: {
     id: 'clients',
-    eyebrow: 'Clients',
-    title: { before: "Who we've ", accent: 'worked with', after: '.' },
-    tagline: 'D.C. · ACROSS THE US · WORLDWIDE',
-    subline: 'SafariDesk Tech is a Washington, D.C.-based software partner serving teams locally, across the US and worldwide.',
-    // PLACEHOLDER: Dev to supply names and logo permission (logo files in /public/clients/).
+    line: 'Trusted by teams across D.C. and the US',
+    // PLACEHOLDER: Dev to supply logos and permission (files in /public/clients/,
+    // SVG preferred, max 32px tall on the page).
     logos: [
-      { published: false, name: 'Client 1', initials: 'C1', src: '' },
-      { published: false, name: 'Client 2', initials: 'C2', src: '' },
-      { published: false, name: 'Client 3', initials: 'C3', src: '' },
-      { published: false, name: 'Client 4', initials: 'C4', src: '' },
-      { published: false, name: 'Client 5', initials: 'C5', src: '' },
-      { published: false, name: 'Client 6', initials: 'C6', src: '' },
-    ],
-    // PLACEHOLDER: Dev to supply projects 1 to 6.
-    projects: [
-      { published: false, industry: '[Industry]', name: 'Client portal for a [industry] firm', problem: 'Intake ran on email and spreadsheets.', built: 'A self-service portal connected to their CRM.', tech: ['[Platform]', '[CRM]'], result: '' },
-      { published: false, industry: '[Industry]', name: '[Project name]', problem: '[One-line problem]', built: '[What we built]', tech: ['[Tech]', '[Platform]'], result: '[Result, if available]' },
-      { published: false, industry: '[Industry]', name: '[Project name]', problem: '[One-line problem]', built: '[What we built]', tech: ['[Tech]', '[Platform]'], result: '' },
+      { published: false, name: 'Client 1', src: '' },
+      { published: false, name: 'Client 2', src: '' },
+      { published: false, name: 'Client 3', src: '' },
+      { published: false, name: 'Client 4', src: '' },
+      { published: false, name: 'Client 5', src: '' },
+      { published: false, name: 'Client 6', src: '' },
+      { published: false, name: 'Client 7', src: '' },
+      { published: false, name: 'Client 8', src: '' },
     ],
   },
 

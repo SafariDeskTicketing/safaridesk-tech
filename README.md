@@ -80,9 +80,9 @@ To swap one for a different image:
 
 ## Page sections
 
-After the hero: **What we do** (`#about`) · **Services** (`#services`) · **Results** (`#results`) · **How we work** (`#process`) · **Why us** (`#why`) · **Ways to work with us** (`#pricing`) · **Clients** (`#clients`) · **FAQ** (`#faq`) · **Contact** (`#contact`) · footer. Copy for all of them lives in `src/content/site.ts`; the components are in `src/components/sections/`. Shared tokens are in `src/styles/sections.css`.
+After the hero: **What we do** (`#about`, pinned briefly) · **Services** (`#services`, a scroll-driven stack) · **Trusted by** (`#clients`, logo rows) · **Selected work** (`#work`, black panel) · **How we work** (`#process`) · **Why us** (`#why`) · **Ways to work with us** (`#pricing`) · **FAQ** (`#faq`) · **Contact** (`#contact`) · footer. Copy for all of them lives in `src/content/site.ts`; the components are in `src/components/sections/`. Shared tokens are in `src/styles/sections.css`.
 
-**Results and Clients are hidden in production** until at least one item has `published: true` (a real client, real numbers, and permission to show them). In `npm run dev` they appear with a red PLACEHOLDER badge. The nav's "Our Work" link follows them: it points to Results, falls back to Clients, and is left out while neither ships.
+**Selected work and the client logos are not rendered in production** until at least one item has `published: true` (a real client, real numbers, and permission to show them). In `npm run dev` they show as grey tiles with `[Placeholder]` captions and grey name stand-ins. The nav's "Our Work" link points to `#work` and is left out while Selected work doesn't ship.
 
 ## Environment variables
 
@@ -98,4 +98,4 @@ Analytics: `src/scripts/analytics.ts` sends CTA clicks (`cta_click`) and form su
 
 ## Placeholders to replace before launch
 
-Search `site.ts` for `PLACEHOLDER` and `CONFIRM`. These are the email and LinkedIn URL, the open-source platform list, the FAQ timelines, all results and clients, and the logo. The legal pages are in `src/pages/privacy.astro` and `src/pages/terms.astro`.
+Search `site.ts` for `PLACEHOLDER` and `CONFIRM`. These are the email and LinkedIn URL, the open-source platform list, the FAQ timelines, all Selected work projects and client logos, and the logo. The legal pages are in `src/pages/privacy.astro` and `src/pages/terms.astro`.

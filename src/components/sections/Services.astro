@@ -1,10 +1,32 @@
 ---
+/**
+ * What we build: a scroll-driven stack of six rows.
+ *  - grey and collapsed until the row's top crosses 70% of the viewport, then
+ *    it turns dark (.is-active) and expands to show the description, examples,
+ *    an Explore link and a desk prop cropped by the row's rounded edge
+ *  - rows stay active on the way down and collapse again on the way up
+ *  - phones: every row expanded (dark on scroll still applies), no props
+ *  - reduced motion: every row expanded and dark, no animation
+ *  - no JS: every row expanded (grey)
+ * Behaviour in src/scripts/sections.ts.
+ */
 import { site } from '../../content/site';
 import SectionHeader from '../ui/SectionHeader.astro';
 import SectionProp from '../ui/SectionProp.astro';
 import Icon from '../ui/Icon.astro';
 
 const s = site.services;
+
+/** How each prop sits in its row (px at 1440; bleeds off the right/bottom edge). */
+const propLayout: Record<string, { w: number; h: number; width: number; right: number; bottom: number; rotate?: number }> = {
+  laptop: { w: 1680, h: 1196, width: 430, right: -70, bottom: -120 },
+  phone: { w: 460, h: 690, width: 190, right: 70, bottom: -90, rotate: 12 },
+  keyboard: { w: 1430, h: 1064, width: 440, right: -90, bottom: -150 },
+  coffee: { w: 690, h: 920, width: 230, right: 60, bottom: -90 },
+  glasses: { w: 960, h: 360, width: 340, right: 30, bottom: -20 },
+  plant: { w: 1610, h: 1380, width: 400, right: -110, bottom: -170 },
+};
+const num = (i: number) => String(i + 1).padStart(2, '0');
 ---
 
 <section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-s-section>
@@ -12,99 +34,235 @@ const s = site.services;
   <SectionProp name="plant" w={1610} h={1380} width={460} pos="top:-24px;right:-150px" from="right" parallax={-14} minWidth={1360} mask="top" />
   <div class="s-container">
     <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} tagline={s.tagline} />
-    <ul class="svc-grid" role="list">
+    <ol class="stack" role="list" data-stack>
       {
-        s.items.map((item) => (
-          <li class="s-paper s-paper--hover svc" data-s-card>
-            <div class="svc__top">
-              <span class="svc__label">{item.label}</span>
-              <span class="s-icon">
-                <Icon name={item.icon} size={22} stroke-width={1.5} />
-              </span>
-            </div>
-            <h3 class="s-item-title">{item.title}</h3>
-            <p class="s-body">{item.text}</p>
-            <div class="svc__foot">
-              <ul class="svc__tags" role="list" aria-label="Examples">
-                {item.tags.map((t) => (
-                  <li class="s-tag">{t}</li>
-                ))}
-              </ul>
-              <span class="s-icon svc__arrow">
-                <Icon name="arrow-right" size={18} stroke-width={1.5} />
-              </span>
-            </div>
-          </li>
-        ))
+        s.items.map((item, i) => {
+          const p = propLayout[item.prop];
+          return (
+            <li class="srow" data-srow>
+              <div class="srow__head">
+                <h3 class="srow__title">{item.title}</h3>
+                <span class="srow__num" aria-hidden="true">{num(i)}</span>
+              </div>
+              <div class="srow__body" data-srow-body>
+                <div class="srow__content">
+                  <p class="srow__text">{item.text}</p>
+                  <ul class="srow__tags" role="list" aria-label="Examples">
+                    {item.tags.map((t) => (
+                      <li>{t}</li>
+                    ))}
+                  </ul>
+                  <a class="srow__explore" href="#contact" data-track="cta" data-track-label={`services: explore ${item.title}`}>
+                    <span>
+                      Explore<span class="sr-only">: {item.title}</span>
+                    </span>
+                    <span class="srow__btn" aria-hidden="true">
+                      <Icon name="arrow-right" size={16} stroke-width={1.75} />
+                    </span>
+                  </a>
+                </div>
+              </div>
+              {p && (
+                <div
+                  class="srow__prop"
+                  aria-hidden="true"
+                  style={`--pw:${p.width}px;--pr:${p.right}px;--pb:${p.bottom}px;--prot:${p.rotate ?? 0}deg`}
+                  data-srow-prop
+                >
+                  <picture>
+                    <source srcset={`/hero/${item.prop}.webp`} type="image/webp" />
+                    <img src={`/hero/${item.prop}.png`} alt="" width={p.w} height={p.h} loading="lazy" decoding="async" />
+                  </picture>
+                </div>
+              )}
+            </li>
+          );
+        })
       }
-    </ul>
+    </ol>
   </div>
 </section>
 
 <style>
-  .svc-grid {
+  .stack {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 28px;
-    margin: 0;
+    gap: 8px;
+    max-width: 1100px;
+    margin: 0 auto;
     padding: 0;
     list-style: none;
+    align-content: start;
   }
-  @media (min-width: 768px) {
-    .svc-grid {
-      grid-template-columns: repeat(2, 1fr);
+  .srow {
+    position: relative;
+    overflow: clip; /* the rounded edge crops the prop */
+    padding: 28px 36px;
+    border-radius: 18px;
+    background: #ececec;
+    transition: background-color 0.5s var(--s-ease);
+  }
+  @media (max-width: 767.98px) {
+    .srow {
+      padding: 22px 22px;
     }
   }
-  @media (min-width: 1024px) {
-    .svc-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  .svc {
+  .srow__head {
     display: flex;
-    flex-direction: column;
-    padding: 30px 28px 26px;
-  }
-  .svc__top {
-    display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
-    margin-bottom: 26px;
+    gap: 20px;
   }
-  .svc__label {
-    font-weight: 600;
-    font-size: 12px;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-    color: var(--s-eyebrow);
+  .srow__title {
+    margin: 0;
+    font-weight: 500;
+    font-size: clamp(24px, 2.6vw, 38px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: rgba(51, 51, 51, 0.45);
+    transition: color 0.5s var(--s-ease);
   }
-  .svc :global(.s-body) {
-    margin-bottom: 22px;
+  .srow__num {
+    flex: none;
+    font-weight: 500;
+    font-size: 16px;
+    color: rgba(51, 51, 51, 0.45);
+    transition: color 0.5s var(--s-ease);
   }
-  .svc__foot {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-    margin-top: auto;
+  .srow__body {
+    overflow: clip;
   }
-  .svc__tags {
+  .srow__content {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: start;
+    gap: 22px;
+    max-width: 460px;
+    padding: 20px 0 8px;
+  }
+  .srow__text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--s-body);
+    transition: color 0.5s var(--s-ease);
+  }
+  .srow__tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .svc__arrow {
-    flex: none;
-    height: 26px;
-    align-items: center;
+  .srow__tags li {
+    padding: 6px 14px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px rgba(51, 51, 51, 0.3);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--s-ink);
     transition:
-      transform 250ms var(--s-ease),
-      color 250ms var(--s-ease);
+      color 0.5s var(--s-ease),
+      box-shadow 0.5s var(--s-ease);
   }
-  .svc:hover .svc__arrow {
+  .srow__explore {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+    color: var(--s-ink);
+    transition: color 0.5s var(--s-ease);
+  }
+  .srow__btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--s-ink);
+    color: #fff;
+    transition:
+      background-color 0.5s var(--s-ease),
+      color 0.5s var(--s-ease),
+      transform 0.3s var(--s-ease);
+  }
+  .srow__explore:hover .srow__btn {
     transform: translateX(4px);
+  }
+
+  /* Desk prop: bleeds off the right/bottom edge, slides in 40px when active. */
+  .srow__prop {
+    position: absolute;
+    right: var(--pr);
+    bottom: var(--pb);
+    width: var(--pw);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(40px) rotate(var(--prot));
+    transition:
+      opacity 0.7s var(--s-ease),
+      transform 0.7s var(--s-ease);
+  }
+  .srow__prop img {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Soft spotlight so dark objects (the phone) still read on the black row. */
+  .srow__prop::before {
+    content: '';
+    position: absolute;
+    inset: -25%;
+    background: radial-gradient(closest-side, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.05) 55%, transparent);
+  }
+  @media (max-width: 767.98px) {
+    .srow__prop {
+      display: none;
+    }
+  }
+  @media (min-width: 768px) and (max-width: 1023.98px) {
+    .srow__prop {
+      width: calc(var(--pw) * 0.75);
+      right: calc(var(--pr) * 0.75);
+      bottom: calc(var(--pb) * 0.75);
+    }
+  }
+
+  /* Active: a dark sheet. */
+  .srow.is-active {
+    background: #0b0b0b;
+  }
+  .srow.is-active .srow__title {
+    color: #fff;
+  }
+  .srow.is-active .srow__num {
+    color: rgba(255, 255, 255, 0.5);
+  }
+  .srow.is-active .srow__text {
+    color: rgba(255, 255, 255, 0.8);
+  }
+  .srow.is-active .srow__tags li {
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  }
+  .srow.is-active .srow__explore {
+    color: #fff;
+  }
+  .srow.is-active .srow__btn {
+    background: #fff;
+    color: #0b0b0b;
+  }
+  .srow.is-active .srow__prop {
+    opacity: 1;
+    transform: translateX(0) rotate(var(--prot));
+  }
+  .srow__explore:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+    border-radius: 4px;
   }
 </style>
