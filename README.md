@@ -1,6 +1,6 @@
-# SafaDesk Tech website
+# SafariDesk Tech website
 
-Marketing site for SafaDesk Tech. Built with **Astro 7**, **Tailwind CSS v4** and **GSAP** (with ScrollTrigger), in TypeScript. It uses no jQuery and no slider plugin.
+Marketing site for SafariDesk Tech. Built with **Astro 7**, **Tailwind CSS v4** and **GSAP** (with ScrollTrigger), in TypeScript. It uses no jQuery and no slider plugin.
 
 Phase 1 is the fixed header, the mobile menu and the full-screen hero. The other sections (`#services #work #process #pricing #faq #contact`) are empty anchored stubs for now.
 

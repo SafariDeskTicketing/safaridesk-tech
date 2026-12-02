@@ -15,10 +15,10 @@
 type Quad = [number, number, number, number];
 
 export const site = {
-  name: 'SafaDesk Tech',
+  name: 'SafariDesk Tech',
 
   seo: {
-    title: 'SafaDesk Tech | Outsourced Software Development for Small Businesses',
+    title: 'SafariDesk Tech | Outsourced Software Development for Small Businesses',
     description:
       'Your software team without hiring in-house. Websites, custom software, workflow automation and AI for small and mid-sized businesses. Book a free call.',
   },
@@ -31,7 +31,9 @@ export const site = {
      *  lightest grey that still passes AA (4.5:1) on #F9F9F9 and white. */
     navActive: '#707070',
     blue: '#007AFF',
-    green: '#17C964', // brand green (headline C)
+    /** Headline C. Darker than the brand #17C964 (2.1:1 on #F9F9F9) so the
+     *  large text passes 3:1; this is 3.2:1. */
+    green: '#12A150',
     greenHover: '#2BD97A',
     /** Button fill. White on #17C964 is 2.2:1 and on #12A150 is 3.4:1, both
      *  below AA for 14px text. These two pass AA with white text. */
@@ -55,11 +57,11 @@ export const site = {
 
   hero: {
     /** Visually hidden H1 text (the animated words are aria-hidden). */
-    h1: 'SafaDesk Tech: your software team, without hiring in-house.',
+    h1: 'SafariDesk Tech: your software team, without hiring in-house.',
     headlines: [
       { text: 'YOUR TECH TEAM.', color: 'var(--c-text)' },
       { text: 'BUILT ON DEMAND.', color: 'var(--c-blue)' },
-      { text: 'SAFADESK TECH.', color: 'var(--c-green)' },
+      { text: 'SAFARIDESK TECH.', color: 'var(--c-green)' },
     ],
     tagline: 'DESIGN · BUILD · SUPPORT',
     button: { label: 'BOOK A FREE CALL', href: '#contact' },
@@ -76,11 +78,13 @@ export const site = {
   /** Text layer typography, in grid px per level. */
   type: {
     headline: {
-      size: [125, 100, 80, 47] as Quad,
-      lineHeight: [125, 100, 80, 50] as Quad,
+      /** Headlines never wrap. Sizes are set so the longest phrase
+       *  ("SAFARIDESK TECH.") uses at most ~88% of the grid width.
+       *  (The reference used 125/100/80/47 for shorter phrases.) If you change
+       *  the phrases, check they still fit at 1100px and 480px wide. */
+      size: [110, 92, 68, 42] as Quad,
+      lineHeight: [110, 92, 68, 46] as Quad,
       letterSpacing: [-5, -4, -2, -1] as Quad,
-      /** Headlines never wrap: keep each phrase short enough to fit one line
-       *  (at level 3 the longest phrase is ~420 of the 480 grid px). */
       y: [-80, -70, -80, -80] as Quad,
     },
     tagline: {
