@@ -225,7 +225,7 @@ const strip = site.footer.strip;
     border-radius: 50%;
   }
 
-  /* Phone: brand line first, then © and the icon on one row. */
+  /* Phone: © and the icon on one row, the brand line below them. */
   @media (max-width: 767.98px) {
     .strip__inner {
       grid-template-columns: auto auto;
@@ -234,9 +234,9 @@ const strip = site.footer.strip;
       padding-block: 20px;
     }
     .strip__credit {
+      grid-row: 2;
       grid-column: 1 / -1;
       justify-self: center;
-      order: -1;
     }
     .strip__social {
       justify-self: start;
