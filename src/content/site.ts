@@ -40,6 +40,10 @@ export const site = {
     buttonBg: '#0B7A3B', // 5.4:1 with white
     buttonHover: '#0D8540', // lighter on hover, 4.7:1 with white
     headerScrolledBg: '#FFFFFF',
+    /** "What we do" statement: words light up as you scroll. */
+    statementUnlit: 'rgba(21, 21, 21, 0.24)',
+    statementLit: '#151515',
+    statementAccent: '#12A150',
   },
 
   nav: {
@@ -55,6 +59,18 @@ export const site = {
     email: 'hello@example.com',
   },
 
+  /** "What we do" statement section, right after the hero. */
+  about: {
+    id: 'about',
+    eyebrow: 'WHAT WE DO',
+    text: "Hiring a developer means a full salary. We're the software team you call instead, building the websites, apps, automations and AI agents that win customers and give your team hours back.",
+    /** Words in this phrase light up in the accent colour. */
+    accent: 'software team',
+    /** Desktop pin length (ScrollTrigger end) and how early the last word lights. */
+    pinEnd: '+=110%',
+    lightAhead: 1.15,
+  },
+
   hero: {
     /** Visually hidden H1 text (the animated words are aria-hidden). */
     h1: 'SafariDesk Tech: your software team, without hiring in-house.',
@@ -65,7 +81,7 @@ export const site = {
     ],
     tagline: 'DESIGN · BUILD · SUPPORT',
     button: { label: 'BOOK A FREE CALL', href: '#contact' },
-    scrollCue: { label: 'Scroll to services', href: '#services' },
+    scrollCue: { label: 'Scroll to what we do', href: '#about' },
   },
 
   /** Responsive grid (see top of file). */

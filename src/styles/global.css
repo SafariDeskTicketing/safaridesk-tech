@@ -20,6 +20,12 @@
     scroll-padding-top: 80px;
     scroll-behavior: smooth;
   }
+  /* With Lenis running, it does the smoothing and the 80px offset itself
+     (scrollTo subtracts scroll-padding, which would double the offset). */
+  html.lenis {
+    scroll-padding-top: 0;
+    scroll-behavior: auto;
+  }
   body {
     overflow-x: clip;
   }

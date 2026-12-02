@@ -5,6 +5,7 @@
  * scroll lock, focus trap, Esc / link click to close.
  */
 import { gsap } from 'gsap';
+import { jumpToTop, startScroll, stopScroll } from './smooth-scroll';
 
 const root = document.documentElement;
 const header = document.querySelector<HTMLElement>('[data-header]');
@@ -22,10 +23,9 @@ function sectionFromHash() {
 function openAtTop() {
   if (sectionFromHash()) return;
   if (location.hash === '#top') history.replaceState(null, '', location.pathname + location.search);
-  if (window.scrollY === 0 && window.scrollX === 0) return;
   const prev = root.style.scrollBehavior;
   root.style.scrollBehavior = 'auto'; // jump, don't smooth-scroll
-  window.scrollTo(0, 0);
+  jumpToTop(); // Lenis: scrollTo(0, { immediate: true }); otherwise native
   root.style.scrollBehavior = prev;
 }
 openAtTop();
@@ -82,6 +82,7 @@ if (toggle && menu) {
     tl?.kill();
 
     if (open) {
+      stopScroll();
       menu.hidden = false;
       if (!reduced) {
         tl = gsap
@@ -96,6 +97,7 @@ if (toggle && menu) {
       }
       menuLinks[0]?.focus({ preventScroll: true });
     } else {
+      startScroll();
       const done = () => {
         menu.hidden = true;
         gsap.set([menu, ...menuLinks], { clearProps: 'opacity,transform' });
@@ -107,7 +109,7 @@ if (toggle && menu) {
   };
 
   toggle.addEventListener('click', () => setOpen(!open));
-  // Close first (unlocks scroll), then the browser follows the anchor.
+  // Close first (unlocks scroll), then the anchor handler scrolls.
   menuLinks.forEach((l) => l.addEventListener('click', () => setOpen(false, false)));
 
   document.addEventListener('keydown', (e) => {
