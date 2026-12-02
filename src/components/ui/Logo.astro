@@ -1,0 +1,29 @@
+---
+/** Placeholder mark + wordmark until the logo file arrives (same as the nav). */
+import { site } from '../../content/site';
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['logo-lockup', className]}>
+  <svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true" focusable="false">
+    <rect width="30" height="30" rx="8" fill="var(--c-button-bg)"></rect>
+    <rect x="7" y="8.5" width="12" height="4.5" rx="2.25" fill="#fff"></rect>
+    <rect x="11" y="17" width="12" height="4.5" rx="2.25" fill="var(--c-green-hover)"></rect>
+  </svg>
+  <span>{site.name}</span>
+</span>
+
+<style>
+  .logo-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--s-ink);
+    white-space: nowrap;
+  }
+</style>

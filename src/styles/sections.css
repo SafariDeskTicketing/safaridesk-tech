@@ -1,0 +1,154 @@
+/*
+ * Shared section system for everything after the hero.
+ * Tokens here; per-section layout lives in each component.
+ */
+:root {
+  --s-bg: #f9f9f9;
+  --s-card: rgba(21, 21, 21, 0.035);
+  --s-border: rgba(21, 21, 21, 0.1);
+  --s-radius: 16px;
+  --s-ink: #151515;
+  --s-body: #5b6662;
+  --s-label: rgba(21, 21, 21, 0.6);
+  --s-green: #12a150;
+  /* Green surfaces with white text (featured plan, contact card) and small
+     green text on light cards. #12A150 is the spec; for WCAG AA use
+     #0D8540 (4.7:1 with white) and #0B7A3B (4.9:1 on the card fill). */
+  --s-green-surface: #12a150;
+  --s-green-small: #12a150;
+  --s-dark: #151515;
+  --s-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer components {
+  .s-section {
+    background: var(--s-bg);
+    color: var(--s-ink);
+  }
+  .s-container {
+    max-width: 1240px;
+    margin-inline: auto;
+    padding: 80px 24px;
+  }
+  @media (min-width: 768px) {
+    .s-container {
+      padding-block: 120px;
+    }
+  }
+
+  /* Section header */
+  .s-eyebrow {
+    margin: 0 0 16px;
+    font-weight: 600;
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--s-green);
+  }
+  .s-title {
+    margin: 0;
+    max-width: 22ch;
+    font-weight: 600;
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--s-ink);
+    text-wrap: balance;
+  }
+  .s-accent {
+    font-family: var(--font-instrument);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.05em;
+    letter-spacing: 0;
+    color: var(--s-green);
+  }
+  .s-subline {
+    margin: 16px 0 0;
+    max-width: 60ch;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--s-body);
+  }
+  .s-header {
+    margin-bottom: 48px;
+  }
+  .s-header--center {
+    text-align: center;
+  }
+  .s-header--center .s-title,
+  .s-header--center .s-subline {
+    margin-inline: auto;
+  }
+
+  /* Card */
+  .s-card {
+    background: var(--s-card);
+    border: 1px solid var(--s-border);
+    border-radius: var(--s-radius);
+  }
+
+  /* Small pill */
+  .s-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 26px;
+    padding-inline: 10px;
+    border-radius: 999px;
+    border: 1px solid var(--s-border);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--s-body);
+    white-space: nowrap;
+  }
+
+  /* Dev-only marker on placeholder content */
+  .s-placeholder {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 2;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: #b42318;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  /* Buttons used across sections */
+  .s-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    padding-inline: 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 14px;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease;
+  }
+  .s-btn--dark {
+    background: var(--s-dark);
+    color: #fff;
+  }
+  .s-btn--dark:hover {
+    background: #2a2a2a;
+  }
+  .s-btn--outline {
+    border: 1px solid rgba(21, 21, 21, 0.25);
+    color: var(--s-ink);
+  }
+  .s-btn--outline:hover {
+    border-color: var(--s-ink);
+    background: #fff;
+  }
+}

@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './sections.css';
 
 /*
  * Colours come from src/content/site.ts and are set as --c-* variables on

@@ -1,0 +1,19 @@
+---
+/** Eyebrow → H2 with one accent phrase (Instrument Serif italic) → optional subline. */
+interface Props {
+  id: string;
+  eyebrow: string;
+  title: { before: string; accent: string; after?: string };
+  subline?: string;
+  align?: 'left' | 'center';
+}
+const { id, eyebrow, title, subline, align = 'left' } = Astro.props;
+---
+
+<header class:list={['s-header', align === 'center' && 's-header--center']}>
+  <p class="s-eyebrow" data-reveal>{eyebrow}</p>
+  <h2 id={`${id}-title`} class="s-title" data-reveal>
+    {title.before}<span class="s-accent">{title.accent}</span>{title.after}
+  </h2>
+  {subline && <p class="s-subline" data-reveal>{subline}</p>}
+</header>
