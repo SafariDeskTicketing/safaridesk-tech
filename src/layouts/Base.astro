@@ -48,6 +48,12 @@ const preloads = site.props
       hero timeline fades it in. Failsafe: show it if the script never starts.
     -->
     <script is:inline>
+      // Always open at the top: stop the browser restoring an old scroll
+      // position on reload (it did so mid-layout, landing slightly down).
+      // A real #section hash still jumps natively.
+      try {
+        if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      } catch (e) {}
       (function () {
         var d = document.documentElement;
         try {

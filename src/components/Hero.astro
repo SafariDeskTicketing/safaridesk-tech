@@ -126,7 +126,10 @@ const anchorStyle = (anchor: string) => {
     height: 100vh;
     height: 100svh;
     background: var(--c-hero-bg);
+    /* Props parked off screen before they fly in must never extend the
+       document or create a scroll container: clip on both axes. */
     overflow: hidden;
+    overflow: clip;
     isolation: isolate;
   }
   .hero__stage {

@@ -11,6 +11,27 @@ const header = document.querySelector<HTMLElement>('[data-header]');
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* ---------- Open at the top ---------- */
+// Scroll restoration is off (inline script in Base.astro). Unless the URL
+// points at a real section, make sure the page starts at the very top, also
+// after late layout (fonts, images) and when restored from the bfcache.
+function sectionFromHash() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  return id && id !== 'top' ? document.getElementById(id) : null;
+}
+function openAtTop() {
+  if (sectionFromHash()) return;
+  if (location.hash === '#top') history.replaceState(null, '', location.pathname + location.search);
+  if (window.scrollY === 0 && window.scrollX === 0) return;
+  const prev = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto'; // jump, don't smooth-scroll
+  window.scrollTo(0, 0);
+  root.style.scrollBehavior = prev;
+}
+openAtTop();
+window.addEventListener('load', openAtTop, { once: true });
+window.addEventListener('pageshow', (e) => e.persisted && openAtTop());
+
 /* ---------- Header state ---------- */
 if (header && hero) {
   new IntersectionObserver(
