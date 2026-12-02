@@ -42,8 +42,8 @@ export const site = {
     buttonHover: '#0D8540', // lighter on hover, 4.7:1 with white
     headerScrolledBg: '#FFFFFF',
     /** "What we do" statement: words light up as you scroll. */
-    statementUnlit: 'rgba(21, 21, 21, 0.24)',
-    statementLit: '#151515',
+    statementUnlit: 'rgba(51, 51, 51, 0.22)',
+    statementLit: '#333333',
     statementAccent: '#12A150',
   },
 
@@ -175,7 +175,8 @@ export const site = {
   services: {
     id: 'services',
     eyebrow: 'Services',
-    title: { before: "Everything you'd hire a developer for, ", accent: 'under one roof.', after: '' },
+    title: { before: 'What we ', accent: 'build', after: '.' },
+    tagline: 'WEBSITES · SOFTWARE · AUTOMATION · AI',
     items: [
       { label: '01 / build', icon: 'monitor', title: 'Websites & redesigns', text: 'New websites, revamps and redesigns of sites and apps that look modern, load fast and bring in customers.', tags: ['Company website rebuild', 'Booking site', 'E-commerce refresh'] },
       { label: '02 / build', icon: 'code-xml', title: 'Custom software', text: 'Web apps, client portals and internal tools built from scratch around how you work.', tags: ['Client portal', 'Inventory tracker', 'Field-service app'] },
@@ -192,7 +193,8 @@ export const site = {
   results: {
     id: 'results',
     eyebrow: 'Results',
-    title: { before: 'Work that ', accent: 'pays for itself.', after: '' },
+    title: { before: 'Work that ', accent: 'pays off', after: '.' },
+    tagline: 'REAL PROJECTS · REAL NUMBERS',
     subline: 'A few projects and what changed for the business.',
     items: [
       // PLACEHOLDER: needs real client data. Never publish invented numbers.
@@ -205,7 +207,8 @@ export const site = {
   process: {
     id: 'process',
     eyebrow: 'How we work',
-    title: { before: 'From first call to launch in ', accent: 'four clear steps.', after: '' },
+    title: { before: 'How it ', accent: 'works', after: '.' },
+    tagline: 'CALL · PLAN · BUILD · LAUNCH',
     steps: [
       { icon: 'message-square', title: 'Tell us the project', text: 'Book a free intro call and walk us through what you need.' },
       { icon: 'clipboard-list', title: 'Get a clear plan', text: 'We send a scope, timeline and quote. No surprises.' },
@@ -216,8 +219,9 @@ export const site = {
 
   why: {
     id: 'why',
-    eyebrow: 'Why SafariDesk',
-    title: { before: 'A full team, ', accent: 'without the full-time cost.', after: '' },
+    eyebrow: 'Why us',
+    title: { before: 'Why ', accent: 'SafariDesk', after: '.' },
+    tagline: 'ONE TEAM · NO SALARY · NO DISAPPEARING',
     values: [
       { icon: 'piggy-bank', title: 'Costs less than a hire', text: 'Pay for projects, not a full-time salary, benefits and recruiting.' },
       { icon: 'users', title: 'A full team of skills', text: 'Web, software, automation and AI from one place.' },
@@ -239,7 +243,8 @@ export const site = {
   pricing: {
     id: 'pricing',
     eyebrow: 'Ways to work with us',
-    title: { before: 'Start small, ', accent: 'or keep us on.', after: '' },
+    title: { before: 'Ways to ', accent: 'work', after: ' with us.' },
+    tagline: 'SPRINT · PARTNER · PROJECT',
     // Included items are split from the brief's one-line "What's included".
     offers: [
       { label: 'Sprint', title: 'Quick-win sprint', text: 'One automation or AI workflow, live fast, to prove value.', items: ['One automation or AI workflow', 'Live fast, to prove the value', 'Scoped and quoted after the intro call', 'Support after launch'], timeline: '2 to 4 weeks', featured: false, badge: '' },
@@ -255,7 +260,8 @@ export const site = {
   clients: {
     id: 'clients',
     eyebrow: 'Clients',
-    title: { before: "Companies we've ", accent: 'worked with.', after: '' },
+    title: { before: "Who we've ", accent: 'worked with', after: '.' },
+    tagline: 'D.C. · ACROSS THE US · WORLDWIDE',
     subline: 'SafariDesk Tech is a Washington, D.C.-based software partner serving teams locally, across the US and worldwide.',
     // PLACEHOLDER: Dev to supply names and logo permission (logo files in /public/clients/).
     logos: [
@@ -277,7 +283,8 @@ export const site = {
   faq: {
     id: 'faq',
     eyebrow: 'FAQ',
-    title: { before: 'Questions, ', accent: 'answered.', after: '' },
+    title: { before: 'Good ', accent: 'questions', after: '.' },
+    tagline: 'STRAIGHT ANSWERS',
     items: [
       { q: 'What kinds of projects do you take on?', a: 'Anything software: websites and redesigns, custom apps and portals, automations, integrations, AI agents, and setting up or hosting tools.' },
       { q: 'Why not just hire a developer?', a: "A full-time hire costs a salary and benefits even when there's no project. With us you pay for the work you need and get a wider range of skills." },
@@ -293,10 +300,11 @@ export const site = {
 
   contact: {
     id: 'contact',
-    tagline: 'Your software team, without hiring in-house.',
+    line: 'Your software team, without hiring in-house.',
     reach: 'Washington, D.C. · US-wide · remote',
     eyebrow: 'Get started',
-    title: { before: "Let's find the ", accent: "hours you're losing.", after: '' },
+    title: { before: "Let's find the hours you're ", accent: 'losing', after: '.' },
+    tagline: 'FREE 30-MINUTE CALL',
     text: "Tell us what you'd like to fix, then pick a time for a free 30-minute call.",
     teamSizes: ['1–10', '11–50', '51–250', '250+'],
     submit: 'Send and book a call',

@@ -1,11 +1,12 @@
 ---
 /**
- * Why SafariDesk: four value blocks + comparison table. The table is a real
- * <table> from 768px; below that the same rows render as stacked cards
- * (only one of the two is ever displayed, so screen readers read it once).
+ * Why SafariDesk: four value blocks + comparison table (one sheet of paper).
+ * The table is a real <table> from 768px; below that the same rows render as
+ * stacked paper cards (only one is ever displayed, so screen readers read it once).
  */
 import { site } from '../../content/site';
 import SectionHeader from '../ui/SectionHeader.astro';
+import SectionProp from '../ui/SectionProp.astro';
 import Icon from '../ui/Icon.astro';
 
 const s = site.why;
@@ -13,32 +14,34 @@ const cols = s.table.columns;
 const ours = cols.length - 1;
 ---
 
-<section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-reveal-group>
+<section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-s-section>
+  <!-- Coffee cup at the left edge beside the table (photo cut faces off screen). -->
+  <SectionProp name="coffee" w={690} h={920} width={260} pos="left:min(calc((100vw - 1240px) / 2 - 104px), 36px);top:58%" rotate={90} from="left" parallax={-18} minWidth={1440} />
   <div class="s-container">
-    <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} />
+    <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} tagline={s.tagline} />
 
     <ul class="why-values" role="list">
       {
         s.values.map((v) => (
-          <li class="why-value" data-reveal-card>
-            <span class="why-value__icon">
-              <Icon name={v.icon} size={20} />
+          <li class="why-value" data-s-card>
+            <span class="s-icon why-value__icon">
+              <Icon name={v.icon} size={24} stroke-width={1.5} />
             </span>
-            <h3 class="why-value__title">{v.title}</h3>
-            <p class="why-value__text">{v.text}</p>
+            <h3 class="s-item-title">{v.title}</h3>
+            <p class="s-body">{v.text}</p>
           </li>
         ))
       }
     </ul>
 
-    <!-- Desktop/tablet: table -->
-    <div class="cmp" data-reveal-card>
+    <!-- Tablet/desktop: one sheet of paper -->
+    <div class="s-paper cmp" data-s-card>
       <table class="cmp__table">
         <caption class="sr-only">How SafariDesk Tech compares with hiring in-house or a freelancer</caption>
         <thead>
           <tr>
             <td class="cmp__corner"></td>
-            {cols.map((c, i) => <th scope="col" class:list={['cmp__th', i === ours && 'cmp__th--ours']}>{c}</th>)}
+            {cols.map((c, i) => <th scope="col" class:list={['cmp__th', i === ours && 'cmp__ours cmp__ours--head']}>{c}</th>)}
           </tr>
         </thead>
         <tbody>
@@ -47,7 +50,7 @@ const ours = cols.length - 1;
               <tr class="cmp__row" data-cmp-row>
                 <th scope="row" class="cmp__label">{row.label}</th>
                 {row.cells.map((cell, i) => (
-                  <td class:list={['cmp__cell', i === ours && 'cmp__cell--ours']}>
+                  <td class:list={['cmp__cell', i === ours && 'cmp__ours']}>
                     {i === ours && (
                       <span class="cmp__check">
                         <Icon name="check" size={16} stroke-width={2.25} />
@@ -63,12 +66,12 @@ const ours = cols.length - 1;
       </table>
     </div>
 
-    <!-- Phones: one card per row -->
+    <!-- Phones: one paper card per row -->
     <ul class="cmp-cards" role="list">
       {
         s.table.rows.map((row) => (
-          <li class="cmp-card" data-cmp-row>
-            <h3 class="cmp-card__title">{row.label}</h3>
+          <li class="s-paper cmp-card" data-s-card>
+            <h3 class="s-item-title">{row.label}</h3>
             <dl class="cmp-card__list">
               {row.cells.map((cell, i) => (
                 <div class:list={['cmp-card__line', i === ours && 'cmp-card__line--ours']}>
@@ -95,10 +98,11 @@ const ours = cols.length - 1;
   .why-values {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 32px 24px;
-    margin: 0 0 64px;
+    gap: 36px 32px;
+    margin: 0 0 80px;
     padding: 0;
     list-style: none;
+    text-align: center;
   }
   @media (min-width: 768px) {
     .why-values {
@@ -110,78 +114,58 @@ const ours = cols.length - 1;
       grid-template-columns: repeat(4, 1fr);
     }
   }
-  .why-value {
-    padding-top: 20px;
-    border-top: 1px solid var(--s-border);
-  }
   .why-value__icon {
-    display: inline-flex;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
+  }
+  .why-value:hover .why-value__icon {
     color: var(--s-green);
   }
-  .why-value__title {
-    margin: 0 0 6px;
-    font-weight: 600;
-    font-size: 18px;
-    line-height: 1.3;
-  }
-  .why-value__text {
-    margin: 0;
-    font-size: 15px;
-    line-height: 1.55;
-    color: var(--s-body);
-  }
 
-  /* Table */
+  /* Table: one sheet of paper */
   .cmp {
     display: none;
-    border: 1px solid var(--s-border);
-    border-radius: 16px;
     overflow: hidden;
   }
   .cmp__table {
     width: 100%;
     border-collapse: collapse;
     font-size: 15px;
-    line-height: 1.5;
-  }
-  .cmp__table thead tr {
-    background: var(--s-dark);
-    color: #fff;
+    line-height: 1.55;
   }
   .cmp__corner,
   .cmp__th {
-    padding: 18px 20px;
+    padding: 22px 24px 18px;
     text-align: left;
     font-weight: 600;
-    font-size: 14px;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--s-ink);
+    border-bottom: 1px solid var(--s-rule);
   }
-  .cmp__th--ours {
-    background: var(--s-green);
-    color: #fff;
-  }
-  .cmp__row:nth-child(odd) {
-    background: #fff;
-  }
-  .cmp__row:nth-child(even) {
-    background: rgba(21, 21, 21, 0.03);
+  .cmp__row + .cmp__row :is(th, td) {
+    border-top: 1px solid var(--s-rule);
   }
   .cmp__label {
     width: 22%;
-    padding: 18px 20px;
+    padding: 20px 24px;
     text-align: left;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--s-ink);
   }
   .cmp__cell {
-    padding: 18px 20px;
+    padding: 20px 24px;
     color: var(--s-body);
     vertical-align: top;
   }
-  .cmp__cell--ours {
-    background: rgba(18, 161, 80, 0.07);
+  /* Our column: green top edge, ink text, green checks */
+  .cmp__ours {
     color: var(--s-ink);
     font-weight: 500;
+  }
+  .cmp__ours--head {
+    box-shadow: inset 0 4px 0 var(--s-green);
+    color: var(--s-green);
   }
   .cmp__check {
     display: inline-flex;
@@ -193,52 +177,40 @@ const ours = cols.length - 1;
   /* Phone cards */
   .cmp-cards {
     display: grid;
-    gap: 14px;
+    gap: 20px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
   .cmp-card {
-    padding: 20px;
-    border: 1px solid var(--s-border);
-    border-radius: 16px;
-    background: #fff;
-  }
-  .cmp-card__title {
-    margin: 0 0 12px;
-    font-weight: 600;
-    font-size: 16px;
+    padding: 22px;
   }
   .cmp-card__list {
     display: grid;
-    gap: 8px;
-    margin: 0;
+    gap: 10px;
+    margin: 12px 0 0;
   }
   .cmp-card__line {
     display: grid;
     gap: 2px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: rgba(21, 21, 21, 0.03);
+    padding-top: 10px;
+    border-top: 1px solid var(--s-rule);
   }
   .cmp-card__line dt {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--s-label);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--s-eyebrow);
   }
   .cmp-card__line dd {
     margin: 0;
     font-size: 15px;
-    line-height: 1.45;
+    line-height: 1.5;
     color: var(--s-body);
-  }
-  .cmp-card__line--ours {
-    background: rgba(18, 161, 80, 0.07);
-    box-shadow: inset 0 0 0 1px rgba(18, 161, 80, 0.3);
   }
   .cmp-card__line--ours dt {
     color: var(--s-green);
-    font-weight: 600;
   }
   .cmp-card__line--ours dd {
     color: var(--s-ink);

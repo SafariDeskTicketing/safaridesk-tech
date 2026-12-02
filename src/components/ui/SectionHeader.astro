@@ -1,19 +1,25 @@
 ---
-/** Eyebrow → H2 with one accent phrase (Instrument Serif italic) → optional subline. */
+/**
+ * Centred section header in the hero's language:
+ * eyebrow (nav-link style) → H2 (Montserrat 800, ends with a full stop, one
+ * accent word in colour) → letter-spaced tagline → optional subline.
+ */
 interface Props {
   id: string;
   eyebrow: string;
   title: { before: string; accent: string; after?: string };
+  tagline?: string;
   subline?: string;
-  align?: 'left' | 'center';
+  accentColor?: 'green' | 'blue';
 }
-const { id, eyebrow, title, subline, align = 'left' } = Astro.props;
+const { id, eyebrow, title, tagline, subline, accentColor = 'green' } = Astro.props;
 ---
 
-<header class:list={['s-header', align === 'center' && 's-header--center']}>
-  <p class="s-eyebrow" data-reveal>{eyebrow}</p>
-  <h2 id={`${id}-title`} class="s-title" data-reveal>
-    {title.before}<span class="s-accent">{title.accent}</span>{title.after}
+<header class="s-header" data-s-header>
+  <p class="s-eyebrow" data-s-eyebrow>{eyebrow}</p>
+  <h2 id={`${id}-title`} class="s-title" data-s-h2>
+    {title.before}<span class:list={['s-accent', accentColor === 'blue' && 's-accent--blue']}>{title.accent}</span>{title.after}
   </h2>
-  {subline && <p class="s-subline" data-reveal>{subline}</p>}
+  {tagline && <p class="s-tagline" data-s-tagline>{tagline}</p>}
+  {subline && <p class="s-subline" data-s-tagline>{subline}</p>}
 </header>

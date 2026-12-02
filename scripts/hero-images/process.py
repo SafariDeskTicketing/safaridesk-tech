@@ -37,6 +37,9 @@ ITEMS = [
          final_rot=0, wb="bg", erode=0, cut=("bottom", "right"), context="full", geometry="laptop"),
     dict(name="stylus", src="notebook-pencil-phone.jpg", crop=(3200, 1190, 3850, 2480), rot=0, slot=(345, 575),
          place="bottom-right", fill=0.86, final_rot=0, wb="bg", erode=2),
+    # Horizontal pencil (tip pointing right) for the How we work progress track.
+    dict(name="pencil", src="notebook-pencil-phone.jpg", crop=(3200, 1190, 3850, 2480), rot=-113.1, slot=(260, 40),
+         place="center", final_rot=0, wb="bg", erode=2),
     dict(name="phone", src="notebook-pencil-phone.jpg", crop=(40, 1380, 1020, 2650), rot=0, slot=(230, 345),
          place="center", final_rot=0, wb="bg", erode=3),
     dict(name="coffee", src="spare.jpg", crop=(3560, 0, 5140, 1180), rot=180, slot=(345, 460), place="bottom-center",

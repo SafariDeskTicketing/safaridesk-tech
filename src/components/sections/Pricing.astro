@@ -1,5 +1,5 @@
 ---
-/** Ways to work with us. No prices anywhere; every button goes to #contact. */
+/** Ways to work with us: three sheets of paper, no prices; buttons go to #contact. */
 import { site } from '../../content/site';
 import SectionHeader from '../ui/SectionHeader.astro';
 import Icon from '../ui/Icon.astro';
@@ -7,45 +7,44 @@ import Icon from '../ui/Icon.astro';
 const s = site.pricing;
 ---
 
-<section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-reveal-group>
+<section id={s.id} class="s-section" aria-labelledby={`${s.id}-title`} data-s-section>
   <div class="s-container">
-    <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} />
+    <SectionHeader id={s.id} eyebrow={s.eyebrow} title={s.title} tagline={s.tagline} />
     <ul class="plans" role="list">
       {
         s.offers.map((o) => (
-          <li class:list={['plan', o.featured && 'plan--featured']} data-reveal-card>
+          <li class:list={['s-paper s-paper--hover plan', o.featured && 'plan--featured']} data-s-card>
             {o.badge && <span class="plan__badge">{o.badge}</span>}
             <p class="plan__label">{o.label}</p>
             <h3 class="plan__title">{o.title}</h3>
-            <p class="plan__text">{o.text}</p>
+            <p class="s-body plan__text">{o.text}</p>
             <ul class="plan__items" role="list">
               {o.items.map((it) => (
                 <li>
                   <span class="plan__check">
-                    <Icon name="circle-check" size={18} />
+                    <Icon name="check" size={18} stroke-width={2} />
                   </span>
                   {it}
                 </li>
               ))}
             </ul>
-            <p class="plan__timeline">
+            <p class="s-tag plan__timeline">
               <span class="sr-only">Typical timeline: </span>
               {o.timeline}
             </p>
             <a
               href={s.cta.href}
-              class:list={['s-btn plan__btn', o.featured ? 's-btn--dark' : 's-btn--outline']}
+              class:list={['s-btn plan__btn', o.featured ? 's-btn--primary' : 's-btn--outline']}
               data-track="cta"
               data-track-label={`pricing: ${o.title}`}
             >
               {s.cta.label}
-              <Icon name="arrow-right" size={16} />
             </a>
           </li>
         ))
       }
     </ul>
-    <p class="plans__note" data-reveal>{s.note}</p>
+    <p class="plans__note" data-s-card>{s.note}</p>
   </div>
 </section>
 
@@ -53,14 +52,16 @@ const s = site.pricing;
   .plans {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 20px;
-    margin: 0;
+    gap: 28px;
+    max-width: 560px;
+    margin: 0 auto;
     padding: 0;
     list-style: none;
   }
   @media (min-width: 1024px) {
     .plans {
       grid-template-columns: repeat(3, 1fr);
+      max-width: none;
       align-items: stretch;
     }
   }
@@ -68,51 +69,60 @@ const s = site.pricing;
     position: relative;
     display: flex;
     flex-direction: column;
-    padding: 32px;
-    border-radius: 20px;
-    background: var(--s-card);
-    border: 1px solid var(--s-border);
+    padding: 34px 30px 30px;
+  }
+  .plan--featured {
+    box-shadow:
+      inset 0 4px 0 var(--s-green),
+      var(--s-shadow);
+  }
+  .plan--featured:hover {
+    box-shadow:
+      inset 0 4px 0 var(--s-green),
+      var(--s-shadow-lift);
   }
   .plan__badge {
     position: absolute;
-    top: -12px;
-    left: 32px;
-    padding: 5px 10px;
+    top: -13px;
+    left: 30px;
+    padding: 5px 12px;
     border-radius: 999px;
-    background: var(--s-dark);
+    background: var(--s-ink);
     color: #fff;
     font-size: 11px;
     font-weight: 600;
-    letter-spacing: 0.3px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
   }
   .plan__label {
     margin: 0 0 10px;
+    font-weight: 600;
     font-size: 12px;
-    font-weight: 500;
-    color: var(--s-label);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--s-eyebrow);
   }
   .plan__title {
-    margin: 0 0 10px;
+    margin: 0 0 12px;
     font-family: var(--font-montserrat);
     font-weight: 800;
     font-size: 30px;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    color: var(--s-ink);
   }
   .plan__text {
-    margin: 0 0 22px;
-    font-size: 15px;
-    line-height: 1.55;
-    color: var(--s-body);
+    margin-bottom: 22px !important;
   }
   .plan__items {
     display: grid;
-    gap: 10px;
-    margin: 0 0 24px;
+    gap: 11px;
+    margin: 0 0 26px;
     padding: 0;
     list-style: none;
     font-size: 15px;
     line-height: 1.45;
+    color: var(--s-ink);
   }
   .plan__items li {
     display: flex;
@@ -126,40 +136,14 @@ const s = site.pricing;
   }
   .plan__timeline {
     align-self: flex-start;
-    margin: auto 0 20px;
-    padding: 5px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--s-border);
-    background: #fff;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--s-ink);
+    margin: auto 0 22px;
   }
   .plan__btn {
     width: 100%;
   }
-
-  /* Featured (middle) card */
-  .plan--featured {
-    background: var(--s-green-surface);
-    border-color: var(--s-green-surface);
-    color: #fff;
-  }
-  .plan--featured .plan__label,
-  .plan--featured .plan__text {
-    color: rgba(255, 255, 255, 0.85);
-  }
-  .plan--featured .plan__check {
-    color: #fff;
-  }
-  .plan--featured .plan__timeline {
-    background: rgba(255, 255, 255, 0.15);
-    border-color: rgba(255, 255, 255, 0.35);
-    color: #fff;
-  }
-
   .plans__note {
-    margin: 28px 0 0;
+    margin: 36px 0 0;
+    text-align: center;
     font-size: 15px;
     color: var(--s-body);
   }

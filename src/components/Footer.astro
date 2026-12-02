@@ -2,13 +2,16 @@
 /** Site footer. Anchor links are prefixed with "/" off the home page. */
 import { site } from '../content/site';
 import { companyLinks } from '../content/visible';
+import SectionProp from './ui/SectionProp.astro';
 
 const home = Astro.url.pathname === '/' || Astro.url.pathname === '';
 const href = (h: string) => (h.startsWith('#') && !home ? `/${h}` : h);
 const year = new Date().getFullYear();
 ---
 
-<footer class="footer">
+<footer class="footer" data-s-section>
+  <!-- Keyboard corner peeking up from the bottom-left (its photo cut sits off screen). -->
+  <SectionProp name="keyboard" w={1430} h={1064} width={560} pos="left:-250px;bottom:-280px" rotate={16} from="left" parallax={-10} minWidth={768} />
   <div class="footer__inner">
     <ul class="footer__chips" role="list">
       {
@@ -62,14 +65,24 @@ const year = new Date().getFullYear();
 
 <style>
   .footer {
+    position: relative;
+    overflow: clip;
     background: var(--s-bg);
     color: var(--s-body);
     font-size: 14px;
   }
   .footer__inner {
+    position: relative;
+    z-index: 1;
     max-width: 1240px;
     margin-inline: auto;
-    padding: 48px 24px 32px;
+    padding: 56px 24px 36px;
+  }
+  /* Room at the bottom-left for the keyboard corner. */
+  @media (min-width: 768px) {
+    .footer__inner {
+      padding-bottom: 220px;
+    }
   }
   .footer__chips {
     display: flex;
@@ -94,7 +107,7 @@ const year = new Date().getFullYear();
   .footer__rule {
     margin: 28px 0;
     border: 0;
-    border-top: 1px solid var(--s-border);
+    border-top: 1px solid var(--s-rule);
   }
   .footer__cols {
     display: grid;
@@ -115,9 +128,9 @@ const year = new Date().getFullYear();
     margin: 0 0 14px;
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 1.5px;
+    letter-spacing: 0.6px;
     text-transform: uppercase;
-    color: var(--s-ink);
+    color: var(--s-eyebrow);
   }
   .footer__col ul {
     display: grid;
@@ -145,10 +158,14 @@ const year = new Date().getFullYear();
   .footer__social {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    border: 1px solid var(--s-border);
-    background: #fff;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--s-ink);
+    color: var(--s-ink) !important;
+  }
+  .footer__social:hover {
+    background: var(--s-ink);
+    color: #fff !important;
   }
 </style>
