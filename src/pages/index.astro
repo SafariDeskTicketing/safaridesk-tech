@@ -7,42 +7,24 @@ import { site } from '../content/site';
 <Base>
   <Hero />
 
-  <!-- Phase 2+: these stubs keep every nav anchor working until the real sections land. -->
+  <!-- Phase 2+: empty anchored stubs so every nav link works. -->
   {
     site.sections.map((section) => (
-      <section id={section.id} class="stub" aria-labelledby={`${section.id}-title`} data-section>
-        <div class="container-x stub__inner">
-          <h2 id={`${section.id}-title`} class="stub__title">
-            {section.label}
-          </h2>
-          <p class="stub__note">{site.sectionStubNote}</p>
-        </div>
-      </section>
+      <section id={section.id} class="stub" aria-label={section.label} />
     ))
   }
 </Base>
 
 <style>
   .stub {
-    min-height: 70vh;
-    border-top: 1px solid var(--line);
+    min-height: 80vh;
+    background: #fff;
+  }
+  .stub + .stub {
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
   }
   /* The last section must be tall enough for its anchor to reach the top. */
   .stub:last-of-type {
-    min-height: calc(100svh - var(--header-h-compact));
-  }
-  .stub__inner {
-    padding-block: 96px;
-  }
-  .stub__title {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: clamp(2rem, 4vw, 3.25rem);
-    letter-spacing: -0.02em;
-    line-height: 1;
-  }
-  .stub__note {
-    margin-top: 12px;
-    color: var(--muted);
+    min-height: calc(100svh - 80px);
   }
 </style>
